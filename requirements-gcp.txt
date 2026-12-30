@@ -1,0 +1,4 @@
+# production runtime (Cloud Run Jobs): not installed/tested locally
+google-cloud-storage
+google-cloud-bigquery
+dbt-bigquery

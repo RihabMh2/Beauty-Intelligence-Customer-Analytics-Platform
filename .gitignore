@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+landing/
+logs/
+.env
+dbt/.user.yml

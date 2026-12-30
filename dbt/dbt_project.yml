@@ -1,0 +1,37 @@
+name: bip
+version: "1.0.0"
+config-version: 2
+profile: bip
+model-paths: [models]
+macro-paths: [macros]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+test-paths: [tests]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # Amazon is a static snapshot: no freshness SLA. OBF/synthetic sources define freshness in sources.yml.
+  data_origin_label: synthetic_and_open_data
+
+models:
+  bip:
+    silver:
+      +schema: silver
+      +materialized: table
+      +meta: {layer: silver}
+    gold:
+      +schema: gold
+      +materialized: table
+      +meta: {layer: gold}
+
+seeds:
+  bip:
+    +schema: silver
+
+snapshots:
+  bip:
+    +schema: snapshots
+
+flags:
+  duckdb_float_as_double: true

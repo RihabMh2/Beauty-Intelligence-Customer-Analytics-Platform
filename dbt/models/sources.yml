@@ -1,0 +1,37 @@
+version: 2
+sources:
+  - name: bronze
+    schema: bronze
+    description: "Append-only raw landing tables written by ingestion/ and synthetic_gen/ (one table per source entity)."
+    tables:
+      - name: amazon_reviews
+        description: "Amazon Reviews 2023 review rows; _raw = full JSON record. Static snapshot (no freshness SLA)."
+        columns:
+          - {name: _raw, description: "Full source record (native JSON)"}
+      - name: amazon_meta
+        description: "Amazon Reviews 2023 item metadata; _raw = full JSON record."
+      - name: obf_products
+        description: "Open Beauty Facts products (daily deltas + weekly full). Insert-only on (code,last_modified_t)."
+        loaded_at_field: _ingest_ts
+        freshness:
+          warn_after: {count: 2, period: day}
+          error_after: {count: 8, period: day}
+      - name: obf_full_codes
+        description: "Codes present in the latest full OBF export + its generation time (deletion detection; R6)."
+      - {name: _ingest_ledger, description: "One row per loaded file version (idempotency + volumetry)."}
+      - {name: _quarantine, description: "Invalid JSON lines rejected at load."}
+      - name: syn_customers
+        loaded_at_field: _ingest_ts
+        freshness: {warn_after: {count: 2, period: day}}
+      - {name: syn_stores}
+      - {name: syn_orders}
+      - {name: syn_order_items}
+      - {name: syn_inventory}
+      - {name: syn_promotions}
+      - {name: syn_promotion_products}
+      - {name: syn_product_price_history}
+  - name: private
+    schema: private
+    description: "Restricted dataset (sa-dbt only). Never exposed to BI."
+    tables:
+      - {name: reviewer_salt, description: "Single row, written from Secret Manager by ingestion.common.salt"}

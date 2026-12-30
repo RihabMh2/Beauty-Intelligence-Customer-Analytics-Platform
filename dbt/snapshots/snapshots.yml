@@ -1,0 +1,14 @@
+snapshots:
+  - name: snap_obf_product
+    relation: ref('silver_obf_product')
+    config: {unique_key: code, strategy: timestamp, updated_at: change_ts}
+  - name: snap_store
+    relation: ref('silver_syn_stores')
+    config: {unique_key: store_id, strategy: timestamp, updated_at: updated_at}
+  - name: snap_promotion
+    relation: ref('silver_syn_promotions')
+    config: {unique_key: promotion_id, strategy: timestamp, updated_at: updated_at}
+  - name: snap_product_price
+    description: "Change capture of the CURRENT list price per product across pipeline runs (check strategy)."
+    relation: ref('silver_syn_current_price')
+    config: {unique_key: parent_asin, strategy: check, check_cols: [price]}

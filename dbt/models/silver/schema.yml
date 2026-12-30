@@ -1,0 +1,79 @@
+version: 2
+# policy_tag meta maps 1:1 to the BigQuery Data Catalog policy tags created by IaC (T2): pii_direct | pii_pseudonymous
+models:
+  - name: silver_amazon_review
+    description: "Typed, de-duplicated Amazon reviews. Grain: 1 row per review_id. Lineage: bronze.amazon_reviews. timestamp (ms) -> TIMESTAMP."
+    columns:
+      - {name: review_id, description: "sha256(user_id|asin|parent_asin|timestamp_ms)", data_tests: [unique, not_null]}
+      - {name: parent_asin, data_tests: [not_null]}
+      - name: user_id
+        description: "Amazon pseudonymous reviewer id (personal data under GDPR). Hashed in gold; never exported."
+        meta: {policy_tag: pii_pseudonymous}
+        data_tests: [not_null]
+      - name: rating
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}
+      - {name: review_ts, data_tests: [not_null]}
+      - {name: review_title, meta: {policy_tag: pii_pseudonymous}, description: "Free text, may contain personal data"}
+      - {name: review_text, meta: {policy_tag: pii_pseudonymous}, description: "Free text, may contain personal data"}
+  - name: silver_amazon_item
+    description: "Amazon item metadata. Grain: 1 row per parent_asin. details.* extracted; brand normalised (lowercase, accent-stripped, alnum) then mapped through seed brand_synonyms -> brand_key."
+    columns:
+      - {name: parent_asin, data_tests: [unique, not_null]}
+      - {name: brand_key, description: "Normalised, synonym-resolved brand; pivot to dim_brand"}
+      - {name: upc_raw, description: "details.UPC verbatim (may hold several codes)"}
+  - name: silver_amazon_item_barcode
+    description: "Grain: 1 row per (parent_asin, barcode_norm). Digits only, leading zeros stripped."
+    columns:
+      - {name: parent_asin, data_tests: [not_null, {relationships: {arguments: {to: ref('silver_amazon_item'), field: parent_asin}}}]}
+      - {name: barcode_norm, data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "parent_asin || '|' || barcode_norm"}}
+  - name: silver_obf_product
+    description: "Open Beauty Facts, latest version per code. Grain: 1 row per code. is_deleted from the latest full export (deltas never signal deletions)."
+    columns:
+      - {name: code, data_tests: [unique, not_null]}
+      - {name: last_modified_ts, data_tests: [not_null]}
+      - {name: is_deleted, data_tests: [not_null]}
+  - name: silver_syn_customers
+    description: "Generated customers (synthetic_generator). Grain: 1 row per customer_id. Never linked to Amazon user_id."
+    columns:
+      - {name: customer_id, data_tests: [unique, not_null]}
+      - {name: email, meta: {policy_tag: pii_direct}, description: "Synthetic, reserved .invalid domain"}
+      - {name: phone, meta: {policy_tag: pii_direct}, description: "Synthetic placeholder"}
+      - {name: birth_year, meta: {policy_tag: pii_pseudonymous}}
+      - {name: _source_system, data_tests: [{accepted_values: {arguments: {values: ['synthetic_generator']}}}]}
+  - name: silver_syn_stores
+    columns:
+      - {name: store_id, data_tests: [unique, not_null]}
+  - name: silver_syn_orders
+    description: "Grain: 1 row per order_id."
+    columns:
+      - {name: order_id, data_tests: [unique, not_null]}
+      - {name: customer_id, data_tests: [not_null, {relationships: {arguments: {to: ref('silver_syn_customers'), field: customer_id}}}]}
+      - {name: store_id, data_tests: [not_null, {relationships: {arguments: {to: ref('silver_syn_stores'), field: store_id}}}]}
+  - name: silver_syn_order_items
+    description: "Grain: 1 row per (order_id, line_no)."
+    columns:
+      - {name: order_id, data_tests: [not_null, {relationships: {arguments: {to: ref('silver_syn_orders'), field: order_id}}}]}
+      - {name: parent_asin, data_tests: [not_null, {relationships: {arguments: {to: ref('silver_amazon_item'), field: parent_asin}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "order_id || '|' || cast(line_no as varchar)"}}
+  - name: silver_syn_inventory
+    description: "Grain: 1 row per (snapshot_date, store_id, parent_asin)."
+    data_tests:
+      - unique: {arguments: {column_name: "cast(snapshot_date as varchar) || '|' || store_id || '|' || parent_asin"}}
+  - name: silver_syn_promotions
+    columns:
+      - {name: promotion_id, data_tests: [unique, not_null]}
+  - name: silver_syn_promotion_products
+    data_tests:
+      - unique: {arguments: {column_name: "promotion_id || '|' || parent_asin"}}
+  - name: silver_syn_product_price_history
+    description: "Grain: 1 row per (parent_asin, valid_from)."
+    data_tests:
+      - unique: {arguments: {column_name: "parent_asin || '|' || cast(valid_from as varchar)"}}
+  - name: silver_syn_current_price
+    columns:
+      - {name: parent_asin, data_tests: [unique, not_null]}
