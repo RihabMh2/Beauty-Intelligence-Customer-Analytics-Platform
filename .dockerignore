@@ -1,0 +1,13 @@
+.git
+**/__pycache__
+**/*.pyc
+dbt/target
+dbt/logs
+dbt/dbt_packages
+tests
+docs
+qa
+bi
+infra
+*.duckdb
+landing

@@ -111,7 +111,7 @@ module "run_jobs" {
       cpu                   = "2"
       memory                = "4Gi"
       timeout               = "3600s"
-      max_retries           = 0
+      max_retries           = 1 # dbt build is idempotent (tables rebuilt); one retry covers transient BigQuery errors (gap G5)
       env                   = {}
     }
   }

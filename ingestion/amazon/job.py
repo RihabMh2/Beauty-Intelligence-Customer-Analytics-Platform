@@ -15,6 +15,7 @@ import os
 import re
 from datetime import date
 
+from ..common.runtime import bronze_target, landing_root
 from ..common.pipeline import ingest_remote_file
 from ..common.sinks import Key, TableSpec, make_sink
 
@@ -46,8 +47,8 @@ def run(category: str, landing_root: str, target: str, ingest_date: str, base_ur
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--category", default=os.environ.get("AMAZON_CATEGORY", "All_Beauty"))
-    ap.add_argument("--landing", default=os.environ.get("LANDING_ROOT", "./landing"))
-    ap.add_argument("--target", default=os.environ.get("BRONZE_TARGET", "duckdb:./bip.duckdb"))
+    ap.add_argument("--landing", default=landing_root())
+    ap.add_argument("--target", default=bronze_target("amazon"))
     ap.add_argument("--ingest-date", default=os.environ.get("INGEST_DATE", date.today().isoformat()))
     ap.add_argument("--base-url", default=os.environ.get("AMAZON_BASE_URL", BASE_URL))
     a = ap.parse_args(argv)

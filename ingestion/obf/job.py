@@ -15,6 +15,7 @@ import os
 import urllib.request
 from datetime import date, datetime, timezone
 
+from ..common.runtime import bronze_target, landing_root
 from ..common import fetch
 from ..common.pipeline import ingest_remote_file
 from ..common.sinks import DuckDBSink, Key, TableSpec, make_sink
@@ -52,8 +53,8 @@ def run(mode: str, landing_root: str, target: str, ingest_date: str, base: str =
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["delta", "full"], default=os.environ.get("OBF_MODE", "delta"))
-    ap.add_argument("--landing", default=os.environ.get("LANDING_ROOT", "./landing"))
-    ap.add_argument("--target", default=os.environ.get("BRONZE_TARGET", "duckdb:./bip.duckdb"))
+    ap.add_argument("--landing", default=landing_root())
+    ap.add_argument("--target", default=bronze_target("obf"))
     ap.add_argument("--ingest-date", default=os.environ.get("INGEST_DATE", date.today().isoformat()))
     ap.add_argument("--base-url", default=os.environ.get("OBF_BASE_URL", BASE))
     a = ap.parse_args(argv)
