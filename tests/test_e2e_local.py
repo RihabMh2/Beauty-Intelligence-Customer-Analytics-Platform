@@ -110,6 +110,18 @@ def test_end_to_end(server, tmp_path):
     out1 = dbt("build", "--vars", "{quarantine_max_ratio: 0.5, volume_tolerance: 0.9}", env=env)
     assert "ERROR=0" in out1
 
+    # --- mart_bi (the only layer Power BI reads): built, no individual-level columns, aggregated reviews, data_origin everywhere
+    marts = {r[0] for r in q(db, "select table_name from information_schema.tables where table_schema='mart_bi'")}
+    assert {"dim_date", "dim_brand", "dim_category", "dim_product", "dim_obf_product", "fct_obf_label_summary", "dim_store",
+            "dim_promotion", "dim_customer_segment", "fct_sales_line", "fct_review_daily", "fct_inventory_daily",
+            "fct_price_history", "fct_promo_exposure", "data_reliability"} <= marts
+    cols = q(db, "select table_name, column_name from information_schema.columns where table_schema='mart_bi'")
+    banned = {"reviewer_sk", "review_id", "user_id", "customer_id", "email", "phone", "birth_year", "home_store_id", "ingredients_text", "upc_raw"}
+    assert [c for c in cols if c[1] in banned] == []
+    assert {t for t in marts} == {t for t, c in cols if c == "data_origin"}
+    assert q(db, "select sum(review_count) from mart_bi.fct_review_daily")[0][0] == 3
+    assert q(db, "select has_obf_match from mart_bi.dim_product where parent_asin='A1'") == [(True,)]
+
     assert q(db, "select count(*) from gold.fct_review")[0][0] == 3          # 4 loaded rows, 1 exact duplicate removed
     assert q(db, "select count(*) from gold.fct_review where reviewer_sk in ('U1','U2','U3')")[0][0] == 0
     assert q(db, "select parent_asin, obf_code, match_confidence from gold.bridge_product_match") == [("A1", "12345678905", "high")]

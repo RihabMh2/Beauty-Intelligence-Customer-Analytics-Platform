@@ -45,6 +45,14 @@ _source_last_modified, _source_system, _license, _load_kind`. Generated tables c
 Snapshots (SCD2, dbt): `snap_obf_product` (timestamp on `change_ts`), `snap_store`, `snap_promotion` (timestamp on
 `updated_at`), `snap_product_price` (check on `price`).
 
+## 3b. Mart (`mart_bi`, suffix `_dev`/`_prod` via `--vars '{dataset_suffix: _dev}'`) — what Power BI reads
+15 tables, one per dbt model `dbt/models/mart_bi/mart_<name>.sql` (alias `<name>`): dim_date, dim_brand, dim_category, dim_product, dim_obf_product,
+fct_obf_label_summary, dim_store, dim_promotion, dim_customer_segment, fct_sales_line, fct_review_daily, fct_inventory_daily, fct_price_history,
+fct_promo_exposure, data_reliability. Grain, keys and lineage per table: `dbt/models/mart_bi/schema.yml` and `bi/powerbi-model.md` §2.
+Rules: no reviewer_sk / review_id / customer_id / email / phone / birth_year / home_store_id / ingredients_text / upc_raw (enforced by
+`dbt/tests/assert_mart_bi_no_individual_columns.sql`); reviews aggregated to product×day×rating; every table has `data_origin`
+(amazon | obf | synthetic | calendar | amazon+obf | unknown); dimensions have a `-1` Unknown member that facts map null FKs to.
+
 ## 4. Provenance of generated data
 Generator `synthetic_gen/generate.py` (version `GENERATOR_VERSION`, PCG64 seeded via `SeedSequence(seed).spawn`).
 Same `seed` + params + input product list ⇒ byte-identical Parquet (SHA-256 in `_manifest.json`, no wall-clock values).

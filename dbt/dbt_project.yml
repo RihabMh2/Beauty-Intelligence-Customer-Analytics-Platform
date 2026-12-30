@@ -13,6 +13,8 @@ clean-targets: [target, dbt_packages]
 vars:
   # Amazon is a static snapshot: no freshness SLA. OBF/synthetic sources define freshness in sources.yml.
   data_origin_label: synthetic_and_open_data
+  dataset_suffix: ''          # '_dev' | '_prod'; applied to the mart_bi dataset (mart_bi_dev / mart_bi_prod). Empty = local DuckDB.
+  mart_inventory_days: 90     # fct_inventory_daily keeps the last N days of snapshots
 
 models:
   bip:
@@ -24,6 +26,11 @@ models:
       +schema: gold
       +materialized: table
       +meta: {layer: gold}
+    # Only dataset readable by sa-powerbi. Name = mart_bi<dataset_suffix> (see macros/schema.sql).
+    mart_bi:
+      +schema: mart_bi
+      +materialized: table
+      +meta: {layer: mart}
 
 seeds:
   bip:

@@ -2,8 +2,8 @@
 
 Status: draft v1 (T4 / RIH-6). **Not built in Power BI Desktop** (Linux host, Desktop is Windows-only). No TMDL/PBIP files are produced yet; this document is the build spec. A person on Windows must create the PBIP from it, refresh and check visually (§9).
 
-## 1. Key finding: `mart_bi` does not exist yet
-The Terraform creates an empty dataset `mart_bi` and `sa-powerbi` reads only it (`infra/terraform`), but `dbt/models/` contains only `silver` and `gold` — no mart models. §2 is therefore a **contract request** to the Senior Data Engineer (follow-up task, see §10). Gold tables must not be read by Power BI directly (IAM), and PII/pseudonymous columns must be removed in the mart, not in Power BI.
+## 1. `mart_bi` status
+`mart_bi` is built by dbt (`dbt/models/mart_bi/`, RIH-11), materialised as **tables** (no authorized views needed: `sa-powerbi` has no access to gold; Import refresh scans small tables). dbt model names are `mart_<table>` with `alias` = the table names below (dbt requires unique model names). Dataset = `mart_bi` + `--vars '{dataset_suffix: _dev}'` / `_prod`. Gold tables must not be read by Power BI directly (IAM); PII/pseudonymous columns are removed in the mart. Deviations from the contract below, as built: `sec_user_scope` not built (RLS off in v1); `data_reliability` has no `tests_run`/`tests_failed` (dbt results are not queryable from a model; follow-up) and `data_origin` is `calendar` for `dim_date`, `amazon+obf` for brands in both sources; `fct_inventory_daily` keeps the last `mart_inventory_days` (default 90) days; `dim_*` carry a `-1` Unknown member.
 
 ## 2. `mart_bi` contract (tables Power BI will import)
 Rule: only these tables; no `reviewer_sk`, `user_id`, `email`, `phone`, review text, `birth_year`, `home_store_id`, ingredients free text beyond OBF public fields. Naming = gold name unless stated. Every table carries `data_origin` (`amazon` | `obf` | `synthetic`).
