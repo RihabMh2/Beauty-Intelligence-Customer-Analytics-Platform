@@ -1,0 +1,33 @@
+fmt rc=0
+=== infra/environments/platform init+validate
+init rc=0
+Success! The configuration is valid.
+
+validate rc=0
+=== infra/bootstrap init+validate
+init rc=0
+Success! The configuration is valid.
+
+validate rc=0
+tflint infra/environments/platform rc=0
+tflint infra/bootstrap rc=0
+tflint infra/terraform/modules/apis rc=0
+tflint infra/terraform/modules/artifact_registry rc=0
+tflint infra/terraform/modules/bigquery rc=0
+tflint infra/terraform/modules/cost_controls rc=0
+tflint infra/terraform/modules/governance rc=0
+tflint infra/terraform/modules/monitoring rc=0
+tflint infra/terraform/modules/orchestration rc=0
+tflint infra/terraform/modules/platform rc=0
+tflint infra/terraform/modules/run_jobs rc=0
+tflint infra/terraform/modules/service_accounts rc=0
+tflint infra/terraform/modules/storage rc=0
+tflint infra/terraform/modules/wif rc=0
+tflint infra/optional/vpc_sc rc=0
+=== checkov
+terraform scan results:
+
+Passed checks: 60, Failed checks: 0, Skipped checks: 3
+
+
+checkov rc=0

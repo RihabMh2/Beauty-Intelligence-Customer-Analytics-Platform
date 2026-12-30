@@ -1,0 +1,14 @@
+bronze _ingest_ledger 24
+bronze _quarantine 0
+bronze amazon_meta 112590
+bronze amazon_reviews 701528
+bronze obf_full_codes 86133
+bronze obf_products 86444
+bronze syn_customers 5000
+bronze syn_inventory 90000
+bronze syn_order_items 109892
+bronze syn_orders 50000
+bronze syn_product_price_history 9489
+bronze syn_promotion_products 2639
+bronze syn_promotions 60
+bronze syn_stores 10
