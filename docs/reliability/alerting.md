@@ -1,0 +1,18 @@
+# Alerting map (DRE, T3)
+
+Policies are defined in `infra/terraform/modules/monitoring/main.tf` (4 exist; 5 are proposed for DataOps). Channel today: e-mail only (`alert_emails`). Severity: **P1** = SLO-1 at risk now / data wrong in marts; **P2** = degraded, fix within the working day; **P3** = review next working day. Owner = who is paged first; Escalation = Data Architect for P1 not resolved in 1 h.
+
+| ID / anchor | Exists? | Fires when | SLO | Owner | Sev | First response (≤ 15 min) |
+|---|---|---|---|---|---|---|
+| `workflow-failed` | yes | any `bip-daily` execution FAILED (after step retries) | SLO-2, SLO-1 | DRE | P1 | Open the failed execution → which step (`obf`, `synthetic`, `dbt`). Save logs/execution JSON to the incident record **before** re-running. If transient (HTTP 5xx, quota): re-run workflow with `{"ingest_date":"<d>"}` (safe: ledger skips loaded files). If code/data: see `job-failed`. Tell consumers if 07:00 is at risk. |
+| `job-failed` | yes | Cloud Run job execution result `failed` (label `job_name`) | SLO-2 | DRE → Senior DE for code defects | P1 for `dbt-build`, P2 others (ingest retried by workflow) | Read job logs. `ingest-*`: check source availability, quarantine ratio, memory (OBF full ≈ 2 GB RSS locally). `dbt-build`: find the failing model/test in `run_results`; if a test on gold failed, **do not publish**, previous gold stays (dbt tests run before downstream models). Hand to Senior DE with logs. |
+| `freshness` | yes, but weak | no SUCCEEDED workflow for 23.5 h | SLO-1 | DRE | P2 | Check Scheduler job state (paused?) and last execution; trigger manually. **Does not detect a run that is merely late** — replace by `slo1-late` below. |
+| `bytes-billed` | yes | > threshold bytes billed in 24 h | cost | DataOps / DRE | P3 (P2 if > 2× threshold) | Find the job in BigQuery job history (Power BI refresh, `dbt --full-refresh`); pause the offender. Per-query cap 50 GiB already limits damage. |
+| `slo1-late` | **proposed** | 07:00 Paris check: today's execution not SUCCEEDED | SLO-1 | DRE | P1 | See `workflow-failed`; if the run is still going, send "delayed" update to consumers with an ETA from p95 duration. |
+| `quarantine-high` | **proposed** | `rows_quarantined/rows > 0.1 %` for a file (log-based metric from job log or dbt test failure) | SLO-3 | Senior DE | P2 | Inspect `bronze._quarantine` sample (no PII in the message), check source format change, decide re-fetch vs. accept. |
+| `volume-anomaly` | **proposed** | `assert_volume_vs_previous_load` fails (±30 %) | SLO-3 | Quality Control → DRE | P2 | Compare `_ingest_ledger` rows with previous day; a drop on OBF delta is usually a source issue, on generator a parameter change. |
+| `obf-full-missed` | **proposed** | no `load_kind='full'` ledger row for OBF in 8 days (matches `error_after: 8 d`) | SLO-3 | DRE | P2 | Deletions are not detected without a full load. Run `obf_full=true` (see `runbook-replay.md` §3). Currently **nothing schedules the weekly full** (gap G3). |
+| `job-duration` | **proposed** | execution > 45 min (p95 to be measured) | SLO-1 | DataOps | P3 | Check data volume change; look for BigQuery slot contention. |
+| `scheduler-paused` | **proposed** | prod Scheduler job state ≠ ENABLED | SLO-1 | DataOps | P2 | Confirm the pause was intended (`scheduler_paused=true` is the documented stop switch). |
+
+Notes: none of the proposed policies has been created or tested; the Terraform ones were reviewed by reading only (no `terraform plan` run by DRE). Alert text must never contain customer/personal data. The Quality Control Engineer is asked (see handoffs) to confirm which data-quality alerts they will own.
