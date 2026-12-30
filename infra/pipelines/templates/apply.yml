@@ -1,0 +1,41 @@
+parameters:
+  - name: serviceConnection   # apply service connection
+    type: string
+  - name: wifProvider
+    type: string
+  - name: applyServiceAccount
+    type: string
+  - name: stateBucket
+    type: string
+
+jobs:
+  # Approvals and checks are configured on the Azure DevOps Environment gcp-platform (required reviewers); the job waits for them.
+  - deployment: apply
+    displayName: Apply (reviewed plan only; covers dev and prod)
+    environment: gcp-platform
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+            - checkout: self
+            - template: install-terraform.yml
+            - download: current
+              artifact: plan
+            - task: AzureCLI@2
+              displayName: Sign in to Google Cloud (workload identity federation, apply identity)
+              inputs:
+                azureSubscription: ${{ parameters.serviceConnection }}
+                scriptType: bash
+                scriptLocation: inlineScript
+                addSpnToEnvironment: true
+                inlineScript: |
+                  ARM_OIDC_TOKEN="$idToken" $(Build.SourcesDirectory)/infra/pipelines/scripts/gcp-auth.sh "${{ parameters.wifProvider }}" "${{ parameters.applyServiceAccount }}"
+            - script: |
+                set -euo pipefail
+                cp -r "$(Pipeline.Workspace)/plan/tfplan" infra/environments/platform/tfplan
+                cd infra/environments/platform
+                terraform init -input=false -backend-config="bucket=${{ parameters.stateBucket }}"
+                terraform apply -input=false -lock-timeout=5m tfplan
+              displayName: terraform apply (exactly the reviewed tfplan)
+              env:
+                TF_VAR_billing_account_id: $(billing_account_id)   # secret variable

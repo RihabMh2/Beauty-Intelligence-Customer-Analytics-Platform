@@ -1,0 +1,9 @@
+framework:
+  - terraform
+download-external-modules: false
+compact: true
+quiet: true
+# Documented skips (design 02 D8: Google-managed encryption by default; CMEK only if security requires it in prod).
+skip-check:
+  - CKV_GCP_81   # BigQuery dataset CMEK - D8
+  - CKV_GCP_84   # Artifact Registry CMEK - D8

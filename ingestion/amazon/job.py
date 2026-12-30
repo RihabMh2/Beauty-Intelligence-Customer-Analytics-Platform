@@ -3,7 +3,7 @@
   python -m ingestion.amazon.job --category All_Beauty --landing gs://dev-bip-landing --target bigquery:PROJECT.bronze
   python -m ingestion.amazon.job --category All_Beauty --landing /tmp/landing --target duckdb:/tmp/bip.duckdb   # local
 
-Category is a parameter. Decision (user): All_Beauty in EVERY environment (dev, test and prod);
+Category is a parameter. Decision (user): All_Beauty in EVERY environment (dev and prod);
 Beauty_and_Personal_Care (23.9 M reviews) is out of scope unless the decision changes. Static snapshot -> one-shot
 and idempotent on file name + Last-Modified.
 """

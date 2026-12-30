@@ -11,3 +11,13 @@ landing/
 logs/
 .env
 dbt/.user.yml
+
+# Terraform: local state, plan files, provider cache and real values (billing account id, project id)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+plan.json
+infra/**/terraform.tfvars
+*.auto.tfvars
+*.local.tfvars

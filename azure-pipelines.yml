@@ -1,0 +1,56 @@
+# Infrastructure CI/CD for the single GCP project (dev and prod separated by dataset suffix and service accounts).
+# PR: check + plan. main: plan then apply, behind the approval of the Azure DevOps Environment gcp-platform.
+trigger:
+  branches:
+    include: [main]
+  paths:
+    include: [infra/*, azure-pipelines.yml]
+pr:
+  branches:
+    include: [main]
+  paths:
+    include: [infra/*, azure-pipelines.yml]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  # Non-secret: project_id, state_bucket, wif_provider, alert_emails_json, ado_organization_id/name, ado_project_name.
+  # Secret (marked secret in the group, never in git): billing_account_id.
+  - group: bip-infra-config
+  - name: TF_VERSION
+    value: "1.9.8"
+  - name: CHECKOV_VERSION
+    value: "3.4.20"
+  - name: TF_IN_AUTOMATION
+    value: "true"
+
+stages:
+  - stage: Check
+    jobs:
+      - job: check
+        steps:
+          - template: infra/pipelines/templates/check.yml
+
+  - stage: Plan
+    dependsOn: Check
+    jobs:
+      - job: plan
+        steps:
+          - template: infra/pipelines/templates/plan.yml
+            parameters:
+              serviceConnection: gcp-plan
+              wifProvider: $(wif_provider)
+              planServiceAccount: sa-cicd-plan@$(project_id).iam.gserviceaccount.com
+              stateBucket: $(state_bucket)
+
+  - stage: Apply
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - template: infra/pipelines/templates/apply.yml
+        parameters:
+          serviceConnection: gcp-apply
+          wifProvider: $(wif_provider)
+          applyServiceAccount: sa-cicd@$(project_id).iam.gserviceaccount.com
+          stateBucket: $(state_bucket)

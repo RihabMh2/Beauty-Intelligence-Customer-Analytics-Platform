@@ -1,0 +1,71 @@
+# Daily pipeline. Input (optional): {"ingest_date": "YYYY-MM-DD", "obf_full": false}
+main:
+  params: [args]
+  steps:
+    - init:
+        assign:
+          - project: ${sys.get_env("PROJECT_ID")}
+          - region: ${sys.get_env("REGION")}
+          - suffix: ${sys.get_env("JOB_SUFFIX")}   # "-dev" or "-prod": dev and prod share one project
+          - ingest_date: ${default(map.get(args, "ingest_date"), text.split(time.format(sys.now(), "Europe/Paris"), "T")[0])}
+          - obf_mode: ${if(default(map.get(args, "obf_full"), false), "full", "delta")}
+    - ingest_in_parallel:
+        parallel:
+          branches:
+            - obf:
+                steps:
+                  - run_ingest_obf:
+                      call: run_job
+                      args:
+                        job: ${"ingest-obf" + suffix}
+                        project: ${project}
+                        region: ${region}
+                        env:
+                          - {name: INGEST_DATE, value: "${ingest_date}"}
+                          - {name: OBF_MODE, value: "${obf_mode}"}
+            - synthetic:
+                steps:
+                  - run_synthetic_gen:
+                      call: run_job
+                      args:
+                        job: ${"synthetic-gen" + suffix}
+                        project: ${project}
+                        region: ${region}
+                        env:
+                          - {name: INGEST_DATE, value: "${ingest_date}"}
+    - run_dbt:
+        call: run_job
+        args:
+          job: ${"dbt-build" + suffix}
+          project: ${project}
+          region: ${region}
+          env:
+            - {name: INGEST_DATE, value: "${ingest_date}"}
+    - done:
+        return:
+          ingest_date: ${ingest_date}
+          status: marts_ready
+
+# Runs a Cloud Run job to completion; any failure raises, so the execution is marked FAILED and alerts fire.
+run_job:
+  params: [job, project, region, env]
+  steps:
+    - execute:
+        try:
+          call: googleapis.run.v2.projects.locations.jobs.run
+          args:
+            name: ${"projects/" + project + "/locations/" + region + "/jobs/" + job}
+            body:
+              overrides:
+                containerOverrides:
+                  - env: ${env}
+          result: result
+        retry:
+          predicate: ${http.default_retry_predicate}
+          max_retries: 3
+          backoff:
+            initial_delay: 30
+            max_delay: 300
+            multiplier: 2
+    - ok:
+        return: ${result}
