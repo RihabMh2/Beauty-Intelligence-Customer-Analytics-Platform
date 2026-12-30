@@ -17,7 +17,7 @@ Entrée : `01-source-verification.md` (schémas, licences et rapprochements mesu
 - **Région : europe-west1** (confirme H1).
 - **Périmètre Amazon : All_Beauty dans tous les environnements** (remplace H2) → 701,5 K avis / 112,6 K items, 134 Mo gz.
 - **Usage interne / démo uniquement** (confirme H3) — aucune publication externe.
-- **GCP** : projet existant nommé « Customer-Analytics-Platform » dans l'organisation fournie ; compte de facturation fourni (identifiant conservé hors dépôt, passé en variable Terraform). **Budget : 100 USD** (plafond d'alerte).
+- **GCP** : projet existant nommé « Customer-Analytics-Platform » dans l'organisation fournie ; compte de facturation fourni (identifiant conservé hors dépôt, passé en variable Terraform). **Budget : 100 EUR** (plafond d'alerte ; le compte de facturation est en EUR — décision utilisateur du 2026-12-30, initialement 100 USD). Projet technique : `mercurial-feat-519310-t1`. Déploiement **dev** approuvé le 2026-12-30 ; prod non approuvée.
 - Conséquence sur H6 : un **seul projet GCP** ; dev et prod séparés par **datasets suffixés** (`bronze_dev`, `bronze_prod`…) et comptes de service distincts, au lieu de trois projets. VPC-SC et CMEK hors périmètre (coût / organisation à confirmer). L'ID technique du projet (minuscules) reste à vérifier avant tout `plan`.
 - Les générateurs démarrent avec des volumes réduits pour tenir le budget (proposition : 20 K clients, 200 K commandes, 20 magasins).
 
