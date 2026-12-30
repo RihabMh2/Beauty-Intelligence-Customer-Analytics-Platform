@@ -132,7 +132,7 @@ Source: `mart_bi.data_reliability` (one row per source-table per run/day) and `d
 ## 10. Reference SQL for QC (specification, **not run**)
 ```sql
 -- S02 average rating (BigQuery)
-select sum(rating_sum)/sum(review_count) from `mart_bi.fct_review_daily`;
+select sum(rating * review_count)/sum(review_count) from `mart_bi.fct_review_daily`;
 -- must equal
 select avg(rating) from `gold.fct_review`;
 -- C03 net sales
