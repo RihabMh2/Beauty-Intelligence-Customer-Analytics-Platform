@@ -16,7 +16,7 @@ with src as (
         {{ bip_json_str('_raw', '$.details."Scent"') }} as scent,
         {{ bip_json_str('_raw', '$.details."Item Volume"') }} as item_volume,
         {{ bip_json_str('_raw', '$.details."Manufacturer"') }} as manufacturer
-    from {{ source('bronze', 'amazon_meta') }}
+    from {{ source('bronze_amazon', 'amazon_meta') }}
     where parent_asin is not null
 ), latest as (
     select * from src where true

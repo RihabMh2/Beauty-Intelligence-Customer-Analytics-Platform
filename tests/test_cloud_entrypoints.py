@@ -1,4 +1,6 @@
-from dbt_build.job import command
+import pytest
+
+from dbt_build.job import command, salt_command
 from ingestion.common.runtime import bronze_target, landing_root
 from synthetic_gen.cloud_job import params
 
@@ -16,3 +18,13 @@ def test_dbt_command_and_volume():
     assert cmd[:4] == ["dbt", "build", "--target", "bigquery"] and '"_dev"' in cmd[-1]
     p = params({"CUSTOMERS": "2000", "ORDERS": "20000", "STORES": "5"})
     assert (p.customers, p.orders, p.stores, p.seed) == (2000, 20000, 5, 42)
+
+
+def test_salt_prestep_command_and_missing_salt():
+    env = {"GCP_PROJECT": "p", "DATASET_SUFFIX": "_dev", "BIP_REVIEWER_SALT": "x" * 20}
+    cmd = salt_command(env)
+    assert cmd[1:] == ["-m", "ingestion.common.salt", "--target", "bigquery:p.private_dev", "--version", "1"]
+    assert "x" * 20 not in " ".join(cmd)
+    assert salt_command({**env, "PRIVATE_DATASET": "priv", "SALT_VERSION": "3"})[-3:] == ["bigquery:p.priv", "--version", "3"]
+    with pytest.raises(SystemExit):
+        salt_command({"GCP_PROJECT": "p"})

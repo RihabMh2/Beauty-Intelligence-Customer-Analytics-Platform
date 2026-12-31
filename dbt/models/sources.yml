@@ -1,8 +1,11 @@
 version: 2
+# One source per bronze dataset (ADR 05). Schema resolved per target (same rule as bip_dataset() in macros/schema.sql; project macros
+# are not available when sources.yml is rendered, so the rule is inlined here): DuckDB -> 'bronze' (single local schema),
+# BigQuery -> bronze_<domain><dataset_suffix>.
 sources:
-  - name: bronze
-    schema: bronze
-    description: "Append-only raw landing tables written by ingestion/ and synthetic_gen/ (one table per source entity)."
+  - name: bronze_amazon
+    schema: "{{ 'bronze_amazon' ~ var('dataset_suffix', '') if target.type == 'bigquery' else 'bronze' }}"
+    description: "Append-only raw Amazon Reviews 2023 landing tables written by ingestion/amazon."
     tables:
       - name: amazon_reviews
         description: "Amazon Reviews 2023 review rows; _raw = full JSON record. Static snapshot (no freshness SLA)."
@@ -10,6 +13,12 @@ sources:
           - {name: _raw, description: "Full source record (native JSON)"}
       - name: amazon_meta
         description: "Amazon Reviews 2023 item metadata; _raw = full JSON record."
+      - {name: _ingest_ledger, description: "One row per loaded file version (idempotency + volumetry)."}
+      - {name: _quarantine, description: "Invalid JSON lines rejected at load."}
+  - name: bronze_obf
+    schema: "{{ 'bronze_obf' ~ var('dataset_suffix', '') if target.type == 'bigquery' else 'bronze' }}"
+    description: "Append-only raw Open Beauty Facts landing tables written by ingestion/obf."
+    tables:
       - name: obf_products
         description: "Open Beauty Facts products (daily deltas + weekly full). Insert-only on (code,last_modified_t)."
         loaded_at_field: _ingest_ts
@@ -20,6 +29,10 @@ sources:
         description: "Codes present in the latest full OBF export + its generation time (deletion detection; R6)."
       - {name: _ingest_ledger, description: "One row per loaded file version (idempotency + volumetry)."}
       - {name: _quarantine, description: "Invalid JSON lines rejected at load."}
+  - name: bronze_synthetic
+    schema: "{{ 'bronze_synthetic' ~ var('dataset_suffix', '') if target.type == 'bigquery' else 'bronze' }}"
+    description: "Append-only raw synthetic retail tables written by synthetic_gen. Its _ingest_ledger has fewer columns (see silver_ingest_ledger)."
+    tables:
       - name: syn_customers
         loaded_at_field: _ingest_ts
         freshness: {warn_after: {count: 2, period: day}}
@@ -30,8 +43,9 @@ sources:
       - {name: syn_promotions}
       - {name: syn_promotion_products}
       - {name: syn_product_price_history}
+      - {name: _ingest_ledger, description: "One row per generated table load; subset of the ingestion ledger columns."}
   - name: private
-    schema: private
+    schema: "{{ 'private' ~ var('dataset_suffix', '') if target.type == 'bigquery' else 'private' }}"
     description: "Restricted dataset (sa-dbt only). Never exposed to BI."
     tables:
       - {name: reviewer_salt, description: "Single row, written from Secret Manager by ingestion.common.salt"}

@@ -77,3 +77,11 @@ models:
   - name: silver_syn_current_price
     columns:
       - {name: parent_asin, data_tests: [unique, not_null]}
+  - name: silver_ingest_ledger
+    description: "Grain: 1 row per loaded file version (source_system, source_file, source_last_modified). Lineage: _ingest_ledger of bronze_amazon, bronze_obf, bronze_synthetic (union, explicit casts). Synthetic ledger gives NULL source_last_modified/size_bytes, 0 quarantined/skipped, load_kind 'full'."
+    columns:
+      - name: source_system
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [amazon_reviews_2023, open_beauty_facts, synthetic_generator]}}
+      - {name: source_file, data_tests: [not_null]}

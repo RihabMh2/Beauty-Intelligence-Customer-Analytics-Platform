@@ -6,7 +6,7 @@ with src as (
         {{ bip_json_str('_raw', '$.text') }} as review_text,
         {{ dbt.safe_cast(bip_json_str('_raw', '$.helpful_vote'), dbt.type_int()) }} as helpful_vote,
         {{ bip_json_str('_raw', '$.verified_purchase') }} = 'true' as verified_purchase
-    from {{ source('bronze', 'amazon_reviews') }}
+    from {{ source('bronze_amazon', 'amazon_reviews') }}
     where parent_asin is not null and user_id is not null and timestamp_ms is not null
 )
 select

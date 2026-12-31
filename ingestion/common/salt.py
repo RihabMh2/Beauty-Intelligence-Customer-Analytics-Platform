@@ -32,7 +32,7 @@ def main(argv=None):
         from google.cloud import bigquery  # NOT exercised locally
 
         project, _, dataset = rest.partition(".")
-        c = bigquery.Client(project=project)
+        c = bigquery.Client(project=project, location=os.environ.get("BQ_LOCATION", "EU"))
         c.query(f"CREATE TABLE IF NOT EXISTS `{project}.{dataset or 'private'}.reviewer_salt`(salt_version INT64, salt STRING)").result()
         c.query(f"DELETE FROM `{project}.{dataset or 'private'}.reviewer_salt` WHERE TRUE").result()
         c.query(f"INSERT INTO `{project}.{dataset or 'private'}.reviewer_salt` VALUES (@v, @s)",
