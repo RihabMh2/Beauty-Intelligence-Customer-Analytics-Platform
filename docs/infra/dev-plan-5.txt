@@ -1,0 +1,207 @@
+# RIH-18 targeted plan (-target on private_dev, its IAM binding, run_jobs, orchestration): the untargeted refresh failed on the billing budget read (needs a quota project with user credentials). Not applied.
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+  ~ update in-place
+
+Terraform will perform the following actions:
+
+  # module.env["dev"].module.bigquery.google_bigquery_dataset.this["private_dev"] will be created
+  + resource "google_bigquery_dataset" "this" {
+      + creation_time              = (known after apply)
+      + dataset_id                 = "private_dev"
+      + default_collation          = (known after apply)
+      + delete_contents_on_destroy = false
+      + description                = "Reviewer hash salt table; readable and writable by sa-dbt only (ADR 05)."
+      + effective_labels           = {
+          + "data_origin"                = "reviewer_salt"
+          + "domain"                     = "beauty-analytics"
+          + "env"                        = "dev"
+          + "goog-terraform-provisioned" = "true"
+          + "layer"                      = "private"
+        }
+      + etag                       = (known after apply)
+      + id                         = (known after apply)
+      + is_case_insensitive        = (known after apply)
+      + labels                     = {
+          + "data_origin" = "reviewer_salt"
+          + "domain"      = "beauty-analytics"
+          + "env"         = "dev"
+          + "layer"       = "private"
+        }
+      + last_modified_time         = (known after apply)
+      + location                   = "EU"
+      + max_time_travel_hours      = (known after apply)
+      + project                    = "mercurial-feat-519310-t1"
+      + self_link                  = (known after apply)
+      + storage_billing_model      = (known after apply)
+      + terraform_labels           = {
+          + "data_origin"                = "reviewer_salt"
+          + "domain"                     = "beauty-analytics"
+          + "env"                        = "dev"
+          + "goog-terraform-provisioned" = "true"
+          + "layer"                      = "private"
+        }
+
+      + access (known after apply)
+    }
+
+  # module.env["dev"].module.orchestration.google_workflows_workflow.daily will be updated in-place
+  ~ resource "google_workflows_workflow" "daily" {
+        id                      = "projects/mercurial-feat-519310-t1/locations/europe-west1/workflows/bip-daily-dev"
+        name                    = "bip-daily-dev"
+      ~ source_contents         = <<-EOT
+            # Daily pipeline. Input (optional): {"ingest_date": "YYYY-MM-DD", "obf_full": false}
+            main:
+              params: [args]
+              steps:
+                - init:
+                    assign:
+                      - project: ${sys.get_env("PROJECT_ID")}
+                      - region: ${sys.get_env("REGION")}
+                      - suffix: ${sys.get_env("JOB_SUFFIX")}   # "-dev" or "-prod": dev and prod share one project
+                      - ingest_date: ${default(map.get(args, "ingest_date"), text.split(time.format(sys.now(), "Europe/Paris"), "T")[0])}
+                      - obf_mode: ${if(default(map.get(args, "obf_full"), false), "full", "delta")}
+                - ingest_in_parallel:
+                    parallel:
+                      branches:
+                        - obf:
+                            steps:
+                              - run_ingest_obf:
+                                  call: run_job
+                                  args:
+                                    job: ${"ingest-obf" + suffix}
+                                    project: ${project}
+                                    region: ${region}
+                                    env:
+                                      - {name: INGEST_DATE, value: "${ingest_date}"}
+                                      - {name: OBF_MODE, value: "${obf_mode}"}
+                        - synthetic:
+                            steps:
+          +                   - run_dbt_prestep:
+          +                       # synthetic-gen reads silver_amazon_item: build only that subtree first (ADR 05 decision 3)
+          +                       call: run_job
+          +                       args:
+          +                         job: ${"dbt-build" + suffix}
+          +                         project: ${project}
+          +                         region: ${region}
+          +                         env:
+          +                           - {name: INGEST_DATE, value: "${ingest_date}"}
+          +                           - {name: DBT_SELECT, value: "+silver_amazon_item"}
+                              - run_synthetic_gen:
+                                  call: run_job
+                                  args:
+                                    job: ${"synthetic-gen" + suffix}
+                                    project: ${project}
+                                    region: ${region}
+                                    env:
+                                      - {name: INGEST_DATE, value: "${ingest_date}"}
+                - run_dbt:
+                    call: run_job
+                    args:
+                      job: ${"dbt-build" + suffix}
+                      project: ${project}
+                      region: ${region}
+                      env:
+                        - {name: INGEST_DATE, value: "${ingest_date}"}
+                - done:
+                    return:
+                      ingest_date: ${ingest_date}
+                      status: marts_ready
+            
+            # Runs a Cloud Run job to completion; any failure raises, so the execution is marked FAILED and alerts fire.
+            run_job:
+              params: [job, project, region, env]
+              steps:
+                - execute:
+                    try:
+                      call: googleapis.run.v2.projects.locations.jobs.run
+                      args:
+                        name: ${"projects/" + project + "/locations/" + region + "/jobs/" + job}
+                        body:
+                          overrides:
+                            containerOverrides:
+                              - env: ${env}
+                      result: result
+                    retry:
+                      predicate: ${http.default_retry_predicate}
+                      max_retries: 3
+                      backoff:
+                        initial_delay: 30
+                        max_delay: 300
+                        multiplier: 2
+                - ok:
+                    return: ${result}
+        EOT
+        # (16 unchanged attributes hidden)
+    }
+
+  # module.env["dev"].module.run_jobs.google_cloud_run_v2_job.this["dbt-build-dev"] will be updated in-place
+  ~ resource "google_cloud_run_v2_job" "this" {
+        id                       = "projects/mercurial-feat-519310-t1/locations/europe-west1/jobs/dbt-build-dev"
+        name                     = "dbt-build-dev"
+        # (26 unchanged attributes hidden)
+
+      ~ template {
+            # (4 unchanged attributes hidden)
+
+          ~ template {
+                # (6 unchanged attributes hidden)
+
+              ~ containers {
+                    name        = null
+                    # (5 unchanged attributes hidden)
+
+                  + env {
+                      + name  = "BIP_REVIEWER_SALT"
+                        # (1 unchanged attribute hidden)
+
+                      + value_source {
+                          + secret_key_ref {
+                              + secret  = "reviewer-hash-salt-dev"
+                              + version = "latest"
+                            }
+                        }
+                    }
+                  + env {
+                      + name  = "PRIVATE_DATASET"
+                      + value = "private_dev"
+                    }
+
+                    # (9 unchanged blocks hidden)
+                }
+
+                # (1 unchanged block hidden)
+            }
+        }
+    }
+
+  # module.env["dev"].module.service_accounts.google_bigquery_dataset_iam_member.this["dbt-private|private_dev"] will be created
+  + resource "google_bigquery_dataset_iam_member" "this" {
+      + dataset_id = "private_dev"
+      + etag       = (known after apply)
+      + id         = (known after apply)
+      + member     = "serviceAccount:sa-dbt-dev@mercurial-feat-519310-t1.iam.gserviceaccount.com"
+      + project    = "mercurial-feat-519310-t1"
+      + role       = "roles/bigquery.dataEditor"
+    }
+
+Plan: 2 to add, 2 to change, 0 to destroy.
+
+Warning: Resource targeting is in effect
+
+You are creating a plan with the -target option, which means that the result
+of this plan may not represent all of the changes requested by the current
+configuration.
+
+The -target option is not for routine use, and is provided only for
+exceptional situations such as recovering from errors or mistakes, or when
+Terraform specifically suggests to use it as part of an error message.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: dev5.tfplan
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "dev5.tfplan"
