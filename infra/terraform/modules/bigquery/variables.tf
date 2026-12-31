@@ -16,8 +16,8 @@ variable "datasets" {
     description = string
   }))
   validation {
-    condition     = alltrue([for k, v in var.datasets : contains(["bronze", "silver", "gold", "mart"], v.layer)])
-    error_message = "layer must be one of bronze, silver, gold, mart."
+    condition     = alltrue([for k, v in var.datasets : contains(["bronze", "silver", "gold", "mart", "private"], v.layer)])
+    error_message = "layer must be one of bronze, silver, gold, mart, private."
   }
 }
 

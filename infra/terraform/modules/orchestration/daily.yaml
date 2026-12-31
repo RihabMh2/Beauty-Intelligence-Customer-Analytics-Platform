@@ -25,6 +25,16 @@ main:
                           - {name: OBF_MODE, value: "${obf_mode}"}
             - synthetic:
                 steps:
+                  - run_dbt_prestep:
+                      # synthetic-gen reads silver_amazon_item: build only that subtree first (ADR 05 decision 3)
+                      call: run_job
+                      args:
+                        job: ${"dbt-build" + suffix}
+                        project: ${project}
+                        region: ${region}
+                        env:
+                          - {name: INGEST_DATE, value: "${ingest_date}"}
+                          - {name: DBT_SELECT, value: "+silver_amazon_item"}
                   - run_synthetic_gen:
                       call: run_job
                       args:

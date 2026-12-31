@@ -12,11 +12,15 @@ locals {
   gold   = [for k, v in var.datasets : k if v == "gold"]
   mart   = [for k, v in var.datasets : k if v == "mart"]
 
+  private = [for k, v in var.datasets : k if v == "private"]
+
   # dataset-level bindings: "<sa>|<dataset>|<role>"
   dataset_bindings = merge(
     { for d in local.bronze : "ingest|${d}" => { sa = "sa-ingest", dataset = d, role = "roles/bigquery.dataEditor" } },
     { for d in local.bronze : "dbt-r|${d}" => { sa = "sa-dbt", dataset = d, role = "roles/bigquery.dataViewer" } },
     { for d in concat(local.silver, local.gold, local.mart) : "dbt-w|${d}" => { sa = "sa-dbt", dataset = d, role = "roles/bigquery.dataEditor" } },
+    # private layer (reviewer salt table): sa-dbt ONLY. Deliberately no sa-ingest, sa-generator or sa-powerbi binding.
+    { for d in local.private : "dbt-private|${d}" => { sa = "sa-dbt", dataset = d, role = "roles/bigquery.dataEditor" } },
     { for d in var.generator_read_datasets : "gen|${d}" => { sa = "sa-generator", dataset = d, role = "roles/bigquery.dataViewer" } },
     { for d in local.mart : "pbi|${d}" => { sa = "sa-powerbi", dataset = d, role = "roles/bigquery.dataViewer" } },
   )

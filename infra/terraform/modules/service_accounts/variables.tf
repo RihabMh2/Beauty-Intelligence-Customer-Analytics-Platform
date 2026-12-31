@@ -4,7 +4,7 @@ variable "project_id" {
 }
 
 variable "datasets" {
-  description = "Map of dataset id to layer (bronze, silver, gold, mart)."
+  description = "Map of dataset id to layer (bronze, silver, gold, mart, private)."
   type        = map(string)
 }
 

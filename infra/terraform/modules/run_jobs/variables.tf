@@ -28,6 +28,10 @@ variable "jobs" {
     timeout               = string
     max_retries           = number
     env                   = map(string)
+    secret_env = optional(map(object({
+      secret  = string
+      version = optional(string, "latest")
+    })), {})
   }))
 }
 

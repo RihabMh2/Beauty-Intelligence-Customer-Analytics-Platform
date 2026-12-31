@@ -32,10 +32,25 @@ resource "google_cloud_run_v2_job" "this" {
             value = env.value
           }
         }
+
+        dynamic "env" {
+          for_each = each.value.secret_env
+          content {
+            name = env.key
+            value_source {
+              secret_key_ref {
+                secret  = env.value.secret
+                version = env.value.version
+              }
+            }
+          }
+        }
       }
 
       vpc_access {
-        egress = "ALL_TRAFFIC"
+        # PRIVATE_RANGES_ONLY: the default VPC has no Cloud NAT / Private Google Access, so ALL_TRAFFIC left jobs without
+        # internet or BigQuery access (found on first dev run). Public traffic uses Cloud Run default egress.
+        egress = "PRIVATE_RANGES_ONLY"
         network_interfaces {
           network    = var.network
           subnetwork = var.subnetwork

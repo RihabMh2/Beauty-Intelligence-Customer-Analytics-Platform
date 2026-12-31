@@ -18,6 +18,7 @@ locals {
     "silver_obf${local.sfx}"       = { layer = "silver", data_origin = "open_beauty_facts", description = "Typed, normalised Open Beauty Facts." }
     "silver_synthetic${local.sfx}" = { layer = "silver", data_origin = "synthetic_generator", description = "Typed generated data; PII columns carry policy tags." }
     "gold_core${local.sfx}"        = { layer = "gold", data_origin = "mixed", description = "Star schema: conformed dimensions and facts." }
+    "private${local.sfx}"          = { layer = "private", data_origin = "reviewer_salt", description = "Reviewer hash salt table; readable and writable by sa-dbt only (ADR 05)." }
     "mart_bi${local.sfx}"          = { layer = "mart", data_origin = "mixed", description = "Authorized views and aggregates for Power BI (only dataset sa-powerbi reads)." }
   }
 
@@ -112,7 +113,9 @@ module "run_jobs" {
       memory                = "4Gi"
       timeout               = "3600s"
       max_retries           = 1 # dbt build is idempotent (tables rebuilt); one retry covers transient BigQuery errors (gap G5)
-      env                   = {}
+      env                   = { PRIVATE_DATASET = "private${local.sfx}" }
+      # Secret mounted as env var on this job only (ADR 05 decision 2); sa-dbt already has secretAccessor (governance).
+      secret_env = { BIP_REVIEWER_SALT = { secret = var.salt_secret_id, version = "latest" } }
     }
   }
 }
