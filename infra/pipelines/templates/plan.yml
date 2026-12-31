@@ -1,0 +1,47 @@
+parameters:
+  - name: serviceConnection   # plan (read-only) service connection
+    type: string
+  - name: wifProvider         # //iam.googleapis.com/projects/<n>/locations/global/workloadIdentityPools/azure-devops/providers/ado-oidc
+    type: string
+  - name: planServiceAccount  # sa-cicd-plan email
+    type: string
+  - name: stateBucket
+    type: string
+
+steps:
+  - template: install-terraform.yml
+  - task: AzureCLI@2
+    displayName: Sign in to Google Cloud (workload identity federation, read-only)
+    inputs:
+      azureSubscription: ${{ parameters.serviceConnection }}
+      scriptType: bash
+      scriptLocation: inlineScript
+      addSpnToEnvironment: true
+      inlineScript: |
+        ARM_OIDC_TOKEN="$idToken" infra/pipelines/scripts/gcp-auth.sh "${{ parameters.wifProvider }}" "${{ parameters.planServiceAccount }}"
+  - script: |
+      set -euo pipefail
+      cd infra/environments/platform
+      terraform init -input=false -backend-config="bucket=${{ parameters.stateBucket }}"
+      terraform plan -input=false -lock-timeout=5m -out=tfplan
+      terraform show -no-color tfplan > plan.txt
+      terraform show -json tfplan > plan.json
+      # Flag every destroy or replace for the reviewer.
+      python3 -I $(Build.SourcesDirectory)/infra/pipelines/scripts/flag_destroys.py plan.json | tee destructive.txt
+      rm -f plan.json
+      mkdir -p $(Build.ArtifactStagingDirectory)/plan
+      cp tfplan plan.txt destructive.txt $(Build.ArtifactStagingDirectory)/plan/
+    displayName: terraform plan (single project, dev + prod)
+    env:
+      TF_VAR_project_id: $(project_id)
+      TF_VAR_alert_emails: $(alert_emails_json)
+      TF_VAR_ado_organization_id: $(ado_organization_id)
+      TF_VAR_ado_organization_name: $(ado_organization_name)
+      TF_VAR_ado_project_name: $(ado_project_name)
+      TF_VAR_billing_account_id: $(billing_account_id)   # secret variable, never printed or committed
+  - task: PublishPipelineArtifact@1
+    displayName: Publish plan (plans can hold sensitive values, restrict access)
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/plan
+      artifact: plan
+      publishLocation: pipeline

@@ -1,0 +1,359 @@
+2026-12-30 13:35:02,424 INFO skip All_Beauty.jsonl.gz (already loaded, Last-Modified=2025-01-16T22:41:02+00:00)
+2026-12-30 13:35:02,939 INFO skip meta_All_Beauty.jsonl.gz (already loaded, Last-Modified=2025-01-16T22:00:38+00:00)
+All_Beauty.jsonl.gz skipped None
+meta_All_Beauty.jsonl.gz skipped None
+2026-12-30 13:35:03,216 INFO skip openbeautyfacts-products.jsonl.gz (already loaded, Last-Modified=2026-12-30T01:19:27+00:00)
+openbeautyfacts-products.jsonl.gz skipped None
+2026-12-30 13:35:03,597 INFO skip openbeautyfacts_products_1797470363_1797556762.json.gz (already loaded, Last-Modified=2026-12-18T01:19:23+00:00)
+2026-12-30 13:35:03,690 INFO skip openbeautyfacts_products_1797556762_1797643251.json.gz (already loaded, Last-Modified=2026-12-19T01:20:52+00:00)
+2026-12-30 13:35:03,786 INFO skip openbeautyfacts_products_1797643251_1797729658.json.gz (already loaded, Last-Modified=2026-12-20T01:21:00+00:00)
+2026-12-30 13:35:03,879 INFO skip openbeautyfacts_products_1797729658_1797815956.json.gz (already loaded, Last-Modified=2026-12-21T01:19:17+00:00)
+2026-12-30 13:35:03,969 INFO skip openbeautyfacts_products_1797815956_1797902378.json.gz (already loaded, Last-Modified=2026-12-22T01:19:39+00:00)
+2026-12-30 13:35:04,060 INFO skip openbeautyfacts_products_1797902378_1797988768.json.gz (already loaded, Last-Modified=2026-12-23T01:19:29+00:00)
+2026-12-30 13:35:04,155 INFO skip openbeautyfacts_products_1797988768_1798075160.json.gz (already loaded, Last-Modified=2026-12-24T01:19:21+00:00)
+2026-12-30 13:35:04,252 INFO skip openbeautyfacts_products_1798075160_1798161560.json.gz (already loaded, Last-Modified=2026-12-25T01:19:21+00:00)
+2026-12-30 13:35:04,343 INFO skip openbeautyfacts_products_1798161560_1798247979.json.gz (already loaded, Last-Modified=2026-12-26T01:19:40+00:00)
+2026-12-30 13:35:04,435 INFO skip openbeautyfacts_products_1798247979_1798334376.json.gz (already loaded, Last-Modified=2026-12-27T01:19:37+00:00)
+2026-12-30 13:35:04,528 INFO skip openbeautyfacts_products_1798334376_1798420763.json.gz (already loaded, Last-Modified=2026-12-28T01:19:24+00:00)
+2026-12-30 13:35:04,626 INFO skip openbeautyfacts_products_1798420763_1798507168.json.gz (already loaded, Last-Modified=2026-12-29T01:19:29+00:00)
+2026-12-30 13:35:04,720 INFO skip openbeautyfacts_products_1798507168_1798593596.json.gz (already loaded, Last-Modified=2026-12-30T01:19:57+00:00)
+openbeautyfacts_products_1797470363_1797556762.json.gz skipped None
+openbeautyfacts_products_1797556762_1797643251.json.gz skipped None
+openbeautyfacts_products_1797643251_1797729658.json.gz skipped None
+openbeautyfacts_products_1797729658_1797815956.json.gz skipped None
+openbeautyfacts_products_1797815956_1797902378.json.gz skipped None
+openbeautyfacts_products_1797902378_1797988768.json.gz skipped None
+openbeautyfacts_products_1797988768_1798075160.json.gz skipped None
+openbeautyfacts_products_1798075160_1798161560.json.gz skipped None
+openbeautyfacts_products_1798161560_1798247979.json.gz skipped None
+openbeautyfacts_products_1798247979_1798334376.json.gz skipped None
+openbeautyfacts_products_1798334376_1798420763.json.gz skipped None
+openbeautyfacts_products_1798420763_1798507168.json.gz skipped None
+openbeautyfacts_products_1798507168_1798593596.json.gz skipped None
+reviewer salt stored (value not printed)
+12:35:06  Running with dbt=1.12.8
+12:35:06  Registered adapter: duckdb=1.12.0
+12:35:06  Unable to do partial parsing because saved manifest not found. Starting full parse.
+12:35:10  Found 27 models, 100 data tests, 1 seed, 4 snapshots, 15 sources, 573 macros
+12:35:10  
+12:35:10  Concurrency: 2 threads (target='duckdb')
+12:35:10  
+12:35:10  1 of 1 START seed file silver.brand_synonyms ................................... [RUN]
+12:35:10  1 of 1 OK loaded seed file silver.brand_synonyms ............................... [INSERT 8 in 0.11s]
+12:35:10  
+12:35:10  Finished running 1 seed in 0 hours 0 minutes and 0.28 seconds (0.28s).
+12:35:10  
+12:35:10  Completed successfully
+12:35:10  
+12:35:10  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+12:35:13  Running with dbt=1.12.8
+12:35:14  Registered adapter: duckdb=1.12.0
+12:35:14  Found 27 models, 100 data tests, 1 seed, 4 snapshots, 15 sources, 573 macros
+12:35:14  
+12:35:14  Concurrency: 2 threads (target='duckdb')
+12:35:14  
+12:35:15  1 of 1 START sql table model silver.silver_amazon_item ......................... [RUN]
+12:35:19  1 of 1 OK created sql table model silver.silver_amazon_item .................... [OK 112590 in 4.61s]
+12:35:19  
+12:35:19  Finished running 1 table model in 0 hours 0 minutes and 4.95 seconds (4.95s).
+12:35:19  
+12:35:19  Completed successfully
+12:35:19  
+12:35:19  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=1
+{"customers": 5000, "inventory": 90000, "order_items": 109892, "orders": 50000, "product_price_history": 9489, "promotion_products": 2639, "promotions": 60, "stores": 10}
+{'customers': 5000, 'inventory': 90000, 'order_items': 109892, 'orders': 50000, 'product_price_history': 9489, 'promotion_products': 2639, 'promotions': 60, 'stores': 10}
+12:35:26  Running with dbt=1.12.8
+12:35:26  Registered adapter: duckdb=1.12.0
+12:35:27  Found 27 models, 100 data tests, 1 seed, 4 snapshots, 15 sources, 573 macros
+12:35:27  
+12:35:27  Concurrency: 2 threads (target='duckdb')
+12:35:27  
+12:35:27  1 of 2 START freshness of bronze.obf_products .................................. [RUN]
+12:35:27  2 of 2 START freshness of bronze.syn_customers ................................. [RUN]
+12:35:27  1 of 2 PASS freshness of bronze.obf_products ................................... [PASS in 0.03s]
+12:35:27  2 of 2 PASS freshness of bronze.syn_customers .................................. [PASS in 0.03s]
+12:35:27  
+12:35:27  Finished running 2 sources in 0 hours 0 minutes and 0.22 seconds (0.22s).
+12:35:27  Done.
+12:35:30  Running with dbt=1.12.8
+12:35:30  Registered adapter: duckdb=1.12.0
+12:35:31  Found 27 models, 100 data tests, 1 seed, 4 snapshots, 15 sources, 573 macros
+12:35:31  
+12:35:31  Concurrency: 2 threads (target='duckdb')
+12:35:31  
+12:35:31  1 of 132 START sql table model gold.dim_date ................................... [RUN]
+12:35:31  2 of 132 START sql table model silver.silver_amazon_review ..................... [RUN]
+12:35:31  1 of 132 OK created sql table model gold.dim_date .............................. [OK 4018 in 0.29s]
+12:35:31  3 of 132 START sql table model silver.silver_obf_product ....................... [RUN]
+12:35:34  2 of 132 OK created sql table model silver.silver_amazon_review ................ [OK 694252 in 3.52s]
+12:35:34  4 of 132 START sql table model silver.silver_syn_customers ..................... [RUN]
+12:35:34  4 of 132 OK created sql table model silver.silver_syn_customers ................ [OK 5000 in 0.12s]
+12:35:34  5 of 132 START sql table model silver.silver_syn_inventory ..................... [RUN]
+12:35:35  5 of 132 OK created sql table model silver.silver_syn_inventory ................ [OK 90000 in 0.19s]
+12:35:35  6 of 132 START sql table model silver.silver_syn_order_items ................... [RUN]
+12:35:35  6 of 132 OK created sql table model silver.silver_syn_order_items .............. [OK 109892 in 0.21s]
+12:35:35  7 of 132 START sql table model silver.silver_syn_orders ........................ [RUN]
+12:35:35  7 of 132 OK created sql table model silver.silver_syn_orders ................... [OK 50000 in 0.20s]
+12:35:35  8 of 132 START sql table model silver.silver_syn_product_price_history ......... [RUN]
+12:35:35  8 of 132 OK created sql table model silver.silver_syn_product_price_history .... [OK 9489 in 0.08s]
+12:35:35  9 of 132 START sql table model silver.silver_syn_promotion_products ............ [RUN]
+12:35:35  9 of 132 OK created sql table model silver.silver_syn_promotion_products ....... [OK 2639 in 0.08s]
+12:35:35  10 of 132 START sql table model silver.silver_syn_promotions ................... [RUN]
+12:35:35  10 of 132 OK created sql table model silver.silver_syn_promotions .............. [OK 60 in 0.08s]
+12:35:35  11 of 132 START sql table model silver.silver_syn_stores ....................... [RUN]
+12:35:35  11 of 132 OK created sql table model silver.silver_syn_stores .................. [OK 10 in 0.07s]
+12:35:35  12 of 132 START seed file silver.brand_synonyms ................................ [RUN]
+12:35:36  12 of 132 OK loaded seed file silver.brand_synonyms ............................ [INSERT 8 in 0.13s]
+12:35:36  13 of 132 START test assert_quarantine_below_threshold ......................... [RUN]
+12:35:36  13 of 132 PASS assert_quarantine_below_threshold ............................... [PASS in 0.06s]
+12:35:36  14 of 132 START test assert_volume_vs_previous_load ............................ [RUN]
+12:35:36  14 of 132 PASS assert_volume_vs_previous_load .................................. [PASS in 0.03s]
+12:35:36  15 of 132 START test not_null_dim_date_date_day ................................ [RUN]
+12:35:36  15 of 132 PASS not_null_dim_date_date_day ...................................... [PASS in 0.04s]
+12:35:36  16 of 132 START test unique_dim_date_date_day .................................. [RUN]
+12:35:36  16 of 132 PASS unique_dim_date_date_day ........................................ [PASS in 0.04s]
+12:35:36  17 of 132 START test accepted_values_silver_amazon_review_rating__False__1__2__3__4__5  [RUN]
+12:35:36  17 of 132 PASS accepted_values_silver_amazon_review_rating__False__1__2__3__4__5  [PASS in 0.04s]
+12:35:36  18 of 132 START test not_null_silver_amazon_review_parent_asin ................. [RUN]
+12:35:36  18 of 132 PASS not_null_silver_amazon_review_parent_asin ....................... [PASS in 0.03s]
+12:35:36  19 of 132 START test not_null_silver_amazon_review_rating ...................... [RUN]
+12:35:36  19 of 132 PASS not_null_silver_amazon_review_rating ............................ [PASS in 0.03s]
+12:35:36  20 of 132 START test not_null_silver_amazon_review_review_id ................... [RUN]
+12:35:36  20 of 132 PASS not_null_silver_amazon_review_review_id ......................... [PASS in 0.03s]
+12:35:36  21 of 132 START test not_null_silver_amazon_review_review_ts ................... [RUN]
+12:35:36  21 of 132 PASS not_null_silver_amazon_review_review_ts ......................... [PASS in 0.03s]
+12:35:36  22 of 132 START test not_null_silver_amazon_review_user_id ..................... [RUN]
+12:35:36  22 of 132 PASS not_null_silver_amazon_review_user_id ........................... [PASS in 0.02s]
+12:35:36  23 of 132 START test unique_silver_amazon_review_review_id ..................... [RUN]
+12:35:36  23 of 132 PASS unique_silver_amazon_review_review_id ........................... [PASS in 0.10s]
+12:35:36  24 of 132 START test accepted_values_silver_syn_customers__source_system__synthetic_generator  [RUN]
+12:35:36  24 of 132 PASS accepted_values_silver_syn_customers__source_system__synthetic_generator  [PASS in 0.11s]
+12:35:36  25 of 132 START test not_null_silver_syn_customers_customer_id ................. [RUN]
+12:35:36  25 of 132 PASS not_null_silver_syn_customers_customer_id ....................... [PASS in 0.03s]
+12:35:36  26 of 132 START test unique_silver_syn_customers_customer_id ................... [RUN]
+12:35:36  26 of 132 PASS unique_silver_syn_customers_customer_id ......................... [PASS in 0.03s]
+12:35:36  27 of 132 START test unique_silver_syn_inventory_cast_snapshot_date_as_varchar_store_id_parent_asin  [RUN]
+12:35:36  27 of 132 PASS unique_silver_syn_inventory_cast_snapshot_date_as_varchar_store_id_parent_asin  [PASS in 0.07s]
+12:35:36  28 of 132 START test not_null_silver_syn_order_items_order_id .................. [RUN]
+12:35:36  28 of 132 PASS not_null_silver_syn_order_items_order_id ........................ [PASS in 0.04s]
+12:35:36  29 of 132 START test not_null_silver_syn_order_items_parent_asin ............... [RUN]
+12:35:36  29 of 132 PASS not_null_silver_syn_order_items_parent_asin ..................... [PASS in 0.03s]
+12:35:36  30 of 132 START test unique_silver_syn_order_items_order_id_cast_line_no_as_varchar_  [RUN]
+12:35:36  30 of 132 PASS unique_silver_syn_order_items_order_id_cast_line_no_as_varchar_ . [PASS in 0.07s]
+12:35:36  31 of 132 START test assert_every_order_has_lines .............................. [RUN]
+12:35:37  31 of 132 PASS assert_every_order_has_lines .................................... [PASS in 0.05s]
+12:35:37  32 of 132 START test assert_order_total_equals_sum_of_lines .................... [RUN]
+12:35:37  32 of 132 PASS assert_order_total_equals_sum_of_lines .......................... [PASS in 0.05s]
+12:35:37  33 of 132 START test not_null_silver_syn_orders_customer_id .................... [RUN]
+12:35:37  33 of 132 PASS not_null_silver_syn_orders_customer_id .......................... [PASS in 0.04s]
+12:35:37  34 of 132 START test not_null_silver_syn_orders_order_id ....................... [RUN]
+12:35:37  34 of 132 PASS not_null_silver_syn_orders_order_id ............................. [PASS in 0.05s]
+12:35:37  35 of 132 START test not_null_silver_syn_orders_store_id ....................... [RUN]
+12:35:37  35 of 132 PASS not_null_silver_syn_orders_store_id ............................. [PASS in 0.04s]
+12:35:37  36 of 132 START test relationships_silver_syn_order_items_order_id__order_id__ref_silver_syn_orders_  [RUN]
+12:35:37  36 of 132 PASS relationships_silver_syn_order_items_order_id__order_id__ref_silver_syn_orders_  [PASS in 0.09s]
+12:35:37  37 of 132 START test relationships_silver_syn_orders_customer_id__customer_id__ref_silver_syn_customers_  [RUN]
+12:35:37  37 of 132 PASS relationships_silver_syn_orders_customer_id__customer_id__ref_silver_syn_customers_  [PASS in 0.07s]
+12:35:37  38 of 132 START test unique_silver_syn_orders_order_id ......................... [RUN]
+12:35:37  38 of 132 PASS unique_silver_syn_orders_order_id ............................... [PASS in 0.07s]
+12:35:37  39 of 132 START test unique_silver_syn_product_price_history_parent_asin_cast_valid_from_as_varchar_  [RUN]
+12:35:37  39 of 132 PASS unique_silver_syn_product_price_history_parent_asin_cast_valid_from_as_varchar_  [PASS in 0.05s]
+12:35:37  40 of 132 START test unique_silver_syn_promotion_products_promotion_id_parent_asin  [RUN]
+12:35:37  40 of 132 PASS unique_silver_syn_promotion_products_promotion_id_parent_asin ... [PASS in 0.06s]
+12:35:37  41 of 132 START test not_null_silver_syn_promotions_promotion_id ............... [RUN]
+12:35:37  41 of 132 PASS not_null_silver_syn_promotions_promotion_id ..................... [PASS in 0.06s]
+12:35:37  42 of 132 START test unique_silver_syn_promotions_promotion_id ................. [RUN]
+12:35:37  42 of 132 PASS unique_silver_syn_promotions_promotion_id ....................... [PASS in 0.05s]
+12:35:37  43 of 132 START test not_null_silver_syn_stores_store_id ....................... [RUN]
+12:35:37  43 of 132 PASS not_null_silver_syn_stores_store_id ............................. [PASS in 0.17s]
+12:35:37  44 of 132 START test relationships_silver_syn_orders_store_id__store_id__ref_silver_syn_stores_  [RUN]
+12:35:37  44 of 132 PASS relationships_silver_syn_orders_store_id__store_id__ref_silver_syn_stores_  [PASS in 0.05s]
+12:35:37  45 of 132 START test unique_silver_syn_stores_store_id ......................... [RUN]
+12:35:37  45 of 132 PASS unique_silver_syn_stores_store_id ............................... [PASS in 0.03s]
+12:35:37  46 of 132 START test not_null_brand_synonyms_alias_norm ........................ [RUN]
+12:35:38  46 of 132 PASS not_null_brand_synonyms_alias_norm .............................. [PASS in 0.03s]
+12:35:38  47 of 132 START test unique_brand_synonyms_alias_norm .......................... [RUN]
+12:35:38  47 of 132 PASS unique_brand_synonyms_alias_norm ................................ [PASS in 0.04s]
+12:35:38  48 of 132 START sql table model gold.dim_customer .............................. [RUN]
+12:35:38  48 of 132 OK created sql table model gold.dim_customer ......................... [OK 5000 in 0.07s]
+12:35:38  49 of 132 START sql table model silver.silver_syn_current_price ................ [RUN]
+12:35:38  49 of 132 OK created sql table model silver.silver_syn_current_price ........... [OK 5000 in 0.06s]
+12:35:38  50 of 132 START snapshot snapshots.snap_promotion .............................. [RUN]
+12:35:38  50 of 132 OK snapshotted snapshots.snap_promotion .............................. [OK 60 in 0.14s]
+12:35:38  51 of 132 START snapshot snapshots.snap_store .................................. [RUN]
+12:35:38  51 of 132 OK snapshotted snapshots.snap_store .................................. [OK 10 in 0.05s]
+12:35:38  52 of 132 START sql table model silver.silver_amazon_item ...................... [RUN]
+12:35:44  52 of 132 OK created sql table model silver.silver_amazon_item ................. [OK 112590 in 5.75s]
+12:35:44  53 of 132 START test not_null_dim_customer_customer_id ......................... [RUN]
+12:35:44  53 of 132 PASS not_null_dim_customer_customer_id ............................... [PASS in 0.08s]
+12:35:44  54 of 132 START test not_null_dim_customer_customer_sk ......................... [RUN]
+12:35:44  54 of 132 PASS not_null_dim_customer_customer_sk ............................... [PASS in 0.06s]
+12:35:44  55 of 132 START test unique_dim_customer_customer_id ........................... [RUN]
+12:35:44  55 of 132 PASS unique_dim_customer_customer_id ................................. [PASS in 0.06s]
+12:35:44  56 of 132 START test unique_dim_customer_customer_sk ........................... [RUN]
+12:35:44  56 of 132 PASS unique_dim_customer_customer_sk ................................. [PASS in 0.06s]
+12:35:44  57 of 132 START test not_null_silver_syn_current_price_parent_asin ............. [RUN]
+12:35:44  57 of 132 PASS not_null_silver_syn_current_price_parent_asin ................... [PASS in 0.05s]
+12:35:44  58 of 132 START test unique_silver_syn_current_price_parent_asin ............... [RUN]
+12:35:44  58 of 132 PASS unique_silver_syn_current_price_parent_asin ..................... [PASS in 0.06s]
+12:35:44  59 of 132 START sql table model gold.dim_promotion ............................. [RUN]
+12:35:44  59 of 132 OK created sql table model gold.dim_promotion ........................ [OK 60 in 0.09s]
+12:35:44  60 of 132 START sql table model gold.dim_store ................................. [RUN]
+12:35:44  60 of 132 OK created sql table model gold.dim_store ............................ [OK 10 in 0.08s]
+12:35:44  61 of 132 START test not_null_silver_amazon_item_parent_asin ................... [RUN]
+12:35:44  61 of 132 PASS not_null_silver_amazon_item_parent_asin ......................... [PASS in 0.05s]
+12:35:44  62 of 132 START test relationships_silver_syn_order_items_parent_asin__parent_asin__ref_silver_amazon_item_  [RUN]
+12:35:44  62 of 132 PASS relationships_silver_syn_order_items_parent_asin__parent_asin__ref_silver_amazon_item_  [PASS in 0.09s]
+12:35:44  63 of 132 START test unique_silver_amazon_item_parent_asin ..................... [RUN]
+12:35:44  63 of 132 PASS unique_silver_amazon_item_parent_asin ........................... [PASS in 0.06s]
+12:35:44  64 of 132 START snapshot snapshots.snap_product_price .......................... [RUN]
+12:35:45  64 of 132 OK snapshotted snapshots.snap_product_price .......................... [OK 5000 in 0.09s]
+12:35:45  65 of 132 START test not_null_dim_promotion_promotion_version_sk ............... [RUN]
+12:35:45  65 of 132 PASS not_null_dim_promotion_promotion_version_sk ..................... [PASS in 0.04s]
+12:35:45  66 of 132 START test unique_dim_promotion_promotion_version_sk ................. [RUN]
+12:35:45  66 of 132 PASS unique_dim_promotion_promotion_version_sk ....................... [PASS in 0.05s]
+12:35:45  67 of 132 START test not_null_dim_store_store_sk ............................... [RUN]
+12:35:45  67 of 132 PASS not_null_dim_store_store_sk ..................................... [PASS in 0.05s]
+12:35:45  68 of 132 START test not_null_dim_store_store_version_sk ....................... [RUN]
+12:35:45  68 of 132 PASS not_null_dim_store_store_version_sk ............................. [PASS in 0.05s]
+12:35:45  69 of 132 START test unique_dim_store_store_version_sk ......................... [RUN]
+12:35:45  69 of 132 PASS unique_dim_store_store_version_sk ............................... [PASS in 0.04s]
+12:35:45  70 of 132 START sql table model silver.silver_amazon_item_barcode .............. [RUN]
+12:35:45  70 of 132 OK created sql table model silver.silver_amazon_item_barcode ......... [OK 67779 in 0.27s]
+12:35:45  71 of 132 START test not_null_silver_amazon_item_barcode_barcode_norm .......... [RUN]
+12:35:45  71 of 132 PASS not_null_silver_amazon_item_barcode_barcode_norm ................ [PASS in 0.04s]
+12:35:45  72 of 132 START test not_null_silver_amazon_item_barcode_parent_asin ........... [RUN]
+12:35:45  72 of 132 PASS not_null_silver_amazon_item_barcode_parent_asin ................. [PASS in 0.03s]
+12:35:45  73 of 132 START test relationships_silver_amazon_item_barcode_parent_asin__parent_asin__ref_silver_amazon_item_  [RUN]
+12:35:45  73 of 132 PASS relationships_silver_amazon_item_barcode_parent_asin__parent_asin__ref_silver_amazon_item_  [PASS in 0.05s]
+12:35:45  74 of 132 START test unique_silver_amazon_item_barcode_parent_asin_barcode_norm  [RUN]
+12:35:45  74 of 132 PASS unique_silver_amazon_item_barcode_parent_asin_barcode_norm ...... [PASS in 0.06s]
+12:35:52  3 of 132 OK created sql table model silver.silver_obf_product .................. [OK 86399 in 20.40s]
+12:35:52  75 of 132 START test not_null_silver_obf_product_code .......................... [RUN]
+12:35:52  76 of 132 START test not_null_silver_obf_product_is_deleted .................... [RUN]
+12:35:52  75 of 132 PASS not_null_silver_obf_product_code ................................ [PASS in 0.08s]
+12:35:52  77 of 132 START test not_null_silver_obf_product_last_modified_ts .............. [RUN]
+12:35:52  76 of 132 PASS not_null_silver_obf_product_is_deleted .......................... [PASS in 0.10s]
+12:35:52  78 of 132 START test unique_silver_obf_product_code ............................ [RUN]
+12:35:52  77 of 132 PASS not_null_silver_obf_product_last_modified_ts .................... [PASS in 0.04s]
+12:35:52  78 of 132 PASS unique_silver_obf_product_code .................................. [PASS in 0.03s]
+12:35:52  79 of 132 START snapshot snapshots.snap_obf_product ............................ [RUN]
+12:35:52  80 of 132 START sql table model gold.dim_brand ................................. [RUN]
+12:35:52  80 of 132 OK created sql table model gold.dim_brand ............................ [OK 40078 in 0.10s]
+12:35:52  81 of 132 START sql table model gold.dim_category .............................. [RUN]
+12:35:52  81 of 132 OK created sql table model gold.dim_category ......................... [OK 4343 in 0.05s]
+12:35:52  82 of 132 START test not_null_dim_brand_brand_key .............................. [RUN]
+12:35:52  82 of 132 PASS not_null_dim_brand_brand_key .................................... [PASS in 0.02s]
+12:35:52  83 of 132 START test not_null_dim_brand_brand_sk ............................... [RUN]
+12:35:52  83 of 132 PASS not_null_dim_brand_brand_sk ..................................... [PASS in 0.02s]
+12:35:52  84 of 132 START test unique_dim_brand_brand_key ................................ [RUN]
+12:35:52  84 of 132 PASS unique_dim_brand_brand_key ...................................... [PASS in 0.04s]
+12:35:52  85 of 132 START test unique_dim_brand_brand_sk ................................. [RUN]
+12:35:52  85 of 132 PASS unique_dim_brand_brand_sk ....................................... [PASS in 0.04s]
+12:35:52  86 of 132 START test not_null_dim_category_category_sk ......................... [RUN]
+12:35:52  86 of 132 PASS not_null_dim_category_category_sk ............................... [PASS in 0.03s]
+12:35:52  87 of 132 START test unique_dim_category_category_sk ........................... [RUN]
+12:35:52  87 of 132 PASS unique_dim_category_category_sk ................................. [PASS in 0.03s]
+12:35:52  88 of 132 START sql table model gold.dim_product_amazon ........................ [RUN]
+12:35:53  79 of 132 OK snapshotted snapshots.snap_obf_product ............................ [OK 86399 in 0.31s]
+12:35:53  89 of 132 START sql table model gold.dim_product_obf ........................... [RUN]
+12:35:56  88 of 132 OK created sql table model gold.dim_product_amazon ................... [OK 112590 in 3.74s]
+12:35:56  90 of 132 START test not_null_dim_product_amazon_parent_asin ................... [RUN]
+12:35:56  90 of 132 PASS not_null_dim_product_amazon_parent_asin ......................... [PASS in 0.04s]
+12:35:56  91 of 132 START test not_null_dim_product_amazon_product_sk .................... [RUN]
+12:35:56  91 of 132 PASS not_null_dim_product_amazon_product_sk .......................... [PASS in 0.02s]
+12:35:56  92 of 132 START test relationships_dim_product_amazon_brand_sk__brand_sk__ref_dim_brand_  [RUN]
+12:35:56  92 of 132 PASS relationships_dim_product_amazon_brand_sk__brand_sk__ref_dim_brand_  [PASS in 0.05s]
+12:35:56  93 of 132 START test relationships_dim_product_amazon_category_sk__category_sk__ref_dim_category_  [RUN]
+12:35:56  93 of 132 PASS relationships_dim_product_amazon_category_sk__category_sk__ref_dim_category_  [PASS in 0.08s]
+12:35:56  94 of 132 START test unique_dim_product_amazon_parent_asin ..................... [RUN]
+12:35:56  94 of 132 PASS unique_dim_product_amazon_parent_asin ........................... [PASS in 0.03s]
+12:35:56  95 of 132 START test unique_dim_product_amazon_product_sk ...................... [RUN]
+12:35:56  95 of 132 PASS unique_dim_product_amazon_product_sk ............................ [PASS in 0.04s]
+12:35:56  96 of 132 START sql table model gold.fct_inventory_snapshot .................... [RUN]
+12:35:58  89 of 132 OK created sql table model gold.dim_product_obf ...................... [OK 86132 in 4.86s]
+12:35:58  97 of 132 START sql table model gold.fct_order_line ............................ [RUN]
+12:35:58  96 of 132 OK created sql table model gold.fct_inventory_snapshot ............... [OK 90000 in 1.61s]
+12:35:58  98 of 132 START sql table model gold.fct_price_history ......................... [RUN]
+12:35:58  97 of 132 OK created sql table model gold.fct_order_line ....................... [OK 109892 in 0.24s]
+12:35:58  99 of 132 START sql table model gold.fct_promotion_exposure .................... [RUN]
+12:35:58  98 of 132 OK created sql table model gold.fct_price_history .................... [OK 9489 in 0.14s]
+12:35:58  100 of 132 START sql table model gold.fct_review ............................... [RUN]
+12:35:58  99 of 132 OK created sql table model gold.fct_promotion_exposure ............... [OK 48437 in 0.13s]
+12:35:58  101 of 132 START test not_null_dim_product_obf_product_obf_sk .................. [RUN]
+12:35:58  101 of 132 PASS not_null_dim_product_obf_product_obf_sk ........................ [PASS in 0.03s]
+12:35:58  102 of 132 START test not_null_dim_product_obf_product_obf_version_sk .......... [RUN]
+12:35:58  102 of 132 PASS not_null_dim_product_obf_product_obf_version_sk ................ [PASS in 0.03s]
+12:35:58  103 of 132 START test relationships_dim_product_obf_brand_sk__brand_sk__ref_dim_brand_  [RUN]
+12:35:58  103 of 132 PASS relationships_dim_product_obf_brand_sk__brand_sk__ref_dim_brand_  [PASS in 0.06s]
+12:35:58  104 of 132 START test unique_dim_product_obf_code_cast_valid_from_as_varchar_ .. [RUN]
+12:35:58  104 of 132 PASS unique_dim_product_obf_code_cast_valid_from_as_varchar_ ........ [PASS in 0.09s]
+12:35:58  105 of 132 START test unique_dim_product_obf_product_obf_version_sk ............ [RUN]
+12:35:58  105 of 132 PASS unique_dim_product_obf_product_obf_version_sk .................. [PASS in 0.08s]
+12:35:58  106 of 132 START test not_null_fct_inventory_snapshot_product_sk ............... [RUN]
+12:35:58  106 of 132 PASS not_null_fct_inventory_snapshot_product_sk ..................... [PASS in 0.03s]
+12:35:58  107 of 132 START test not_null_fct_inventory_snapshot_store_sk ................. [RUN]
+12:35:58  107 of 132 PASS not_null_fct_inventory_snapshot_store_sk ....................... [PASS in 0.04s]
+12:35:58  108 of 132 START test unique_fct_inventory_snapshot_cast_snapshot_date_as_varchar_store_id_parent_asin  [RUN]
+12:35:58  108 of 132 PASS unique_fct_inventory_snapshot_cast_snapshot_date_as_varchar_store_id_parent_asin  [PASS in 0.08s]
+12:35:58  109 of 132 START test assert_discount_not_above_gross .......................... [RUN]
+12:35:58  109 of 132 PASS assert_discount_not_above_gross ................................ [PASS in 0.03s]
+12:35:58  110 of 132 START test not_null_fct_order_line_customer_sk ...................... [RUN]
+12:35:58  110 of 132 PASS not_null_fct_order_line_customer_sk ............................ [PASS in 0.02s]
+12:35:58  111 of 132 START test not_null_fct_order_line_product_sk ....................... [RUN]
+12:35:58  111 of 132 PASS not_null_fct_order_line_product_sk ............................. [PASS in 0.03s]
+12:35:58  112 of 132 START test not_null_fct_order_line_quantity ......................... [RUN]
+12:35:59  112 of 132 PASS not_null_fct_order_line_quantity ............................... [PASS in 0.02s]
+12:35:59  113 of 132 START test not_null_fct_order_line_store_version_sk ................. [RUN]
+12:35:59  113 of 132 PASS not_null_fct_order_line_store_version_sk ....................... [PASS in 0.02s]
+12:35:59  114 of 132 START test relationships_fct_order_line_customer_sk__customer_sk__ref_dim_customer_  [RUN]
+12:35:59  114 of 132 PASS relationships_fct_order_line_customer_sk__customer_sk__ref_dim_customer_  [PASS in 0.03s]
+12:35:59  115 of 132 START test relationships_fct_order_line_product_sk__product_sk__ref_dim_product_amazon_  [RUN]
+12:35:59  115 of 132 PASS relationships_fct_order_line_product_sk__product_sk__ref_dim_product_amazon_  [PASS in 0.06s]
+12:35:59  116 of 132 START test relationships_fct_order_line_store_version_sk__store_version_sk__ref_dim_store_  [RUN]
+12:35:59  116 of 132 PASS relationships_fct_order_line_store_version_sk__store_version_sk__ref_dim_store_  [PASS in 0.03s]
+12:35:59  117 of 132 START test unique_fct_order_line_order_id_cast_line_no_as_varchar_ .. [RUN]
+12:35:59  117 of 132 PASS unique_fct_order_line_order_id_cast_line_no_as_varchar_ ........ [PASS in 0.04s]
+12:35:59  118 of 132 START test not_null_fct_price_history_product_sk .................... [RUN]
+12:35:59  118 of 132 PASS not_null_fct_price_history_product_sk .......................... [PASS in 0.02s]
+12:35:59  119 of 132 START test unique_fct_price_history_parent_asin_cast_valid_from_as_varchar_  [RUN]
+12:35:59  119 of 132 PASS unique_fct_price_history_parent_asin_cast_valid_from_as_varchar_  [PASS in 0.03s]
+12:35:59  120 of 132 START test unique_fct_promotion_exposure_promotion_id_parent_asin_cast_exposure_date_as_varchar_  [RUN]
+12:35:59  120 of 132 PASS unique_fct_promotion_exposure_promotion_id_parent_asin_cast_exposure_date_as_varchar_  [PASS in 0.04s]
+12:35:59  121 of 132 START sql table model gold.bridge_product_match ..................... [RUN]
+12:35:59  121 of 132 OK created sql table model gold.bridge_product_match ................ [OK 160 in 0.10s]
+12:35:59  100 of 132 OK created sql table model gold.fct_review .......................... [OK 694252 in 1.10s]
+12:35:59  123 of 132 START test assert_reviewer_hash_hides_user_id ....................... [RUN]
+12:35:59  122 of 132 START test accepted_values_fct_review_rating__False__1__2__3__4__5 .. [RUN]
+12:35:59  122 of 132 PASS accepted_values_fct_review_rating__False__1__2__3__4__5 ........ [PASS in 0.05s]
+12:35:59  124 of 132 START test not_null_fct_review_product_sk ........................... [RUN]
+12:35:59  124 of 132 PASS not_null_fct_review_product_sk ................................. [PASS in 0.04s]
+12:35:59  125 of 132 START test not_null_fct_review_review_id ............................ [RUN]
+12:35:59  125 of 132 PASS not_null_fct_review_review_id .................................. [PASS in 0.03s]
+12:35:59  126 of 132 START test not_null_fct_review_reviewer_sk .......................... [RUN]
+12:35:59  123 of 132 PASS assert_reviewer_hash_hides_user_id ............................. [PASS in 0.17s]
+12:35:59  126 of 132 PASS not_null_fct_review_reviewer_sk ................................ [PASS in 0.04s]
+12:35:59  127 of 132 START test relationships_fct_review_product_sk__product_sk__ref_dim_product_amazon_  [RUN]
+12:35:59  128 of 132 START test unique_fct_review_review_id .............................. [RUN]
+12:35:59  128 of 132 PASS unique_fct_review_review_id .................................... [PASS in 0.10s]
+12:35:59  129 of 132 START test not_null_bridge_product_match_product_obf_sk ............. [RUN]
+12:35:59  127 of 132 PASS relationships_fct_review_product_sk__product_sk__ref_dim_product_amazon_  [PASS in 0.13s]
+12:35:59  130 of 132 START test not_null_bridge_product_match_product_sk ................. [RUN]
+12:35:59  129 of 132 PASS not_null_bridge_product_match_product_obf_sk ................... [PASS in 0.05s]
+12:35:59  131 of 132 START test relationships_bridge_product_match_product_sk__product_sk__ref_dim_product_amazon_  [RUN]
+12:35:59  130 of 132 PASS not_null_bridge_product_match_product_sk ....................... [PASS in 0.04s]
+12:35:59  132 of 132 START test unique_bridge_product_match_parent_asin_obf_code ......... [RUN]
+12:35:59  132 of 132 PASS unique_bridge_product_match_parent_asin_obf_code ............... [PASS in 0.03s]
+12:35:59  131 of 132 PASS relationships_bridge_product_match_product_sk__product_sk__ref_dim_product_amazon_  [PASS in 0.04s]
+12:35:59  
+12:35:59  Finished running 1 seed, 4 snapshots, 27 table models, 100 data tests in 0 hours 0 minutes and 28.86 seconds (28.86s).
+12:36:00  
+12:36:00  Completed successfully
+12:36:00  
+12:36:00  Done. PASS=132 WARN=0 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=132
+items=112590 items_with_upc=60252 matched_items=159 bridge_rows=160
+match rate: 0.26% of UPC items, 0.14% of all items  (docs/architecture/01: 0.26% / 0.14%)
+
+real	1m4.727s
+user	1m14.295s
+sys	0m20.313s

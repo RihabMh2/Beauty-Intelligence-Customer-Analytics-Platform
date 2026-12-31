@@ -1,0 +1,23 @@
+# Static checks: fmt, validate, tflint, checkov. No cloud access needed.
+steps:
+  - script: |
+      set -euo pipefail
+      curl -fsSL "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip" -o tf.zip
+      unzip -q -o tf.zip -d "$(Agent.ToolsDirectory)/tf" && echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/tf"
+      curl -fsSL https://raw.githubusercontent.com/terraform-linters/tflint/master/install_linux.sh | bash
+      python3 -m pip install --user "checkov==${CHECKOV_VERSION}"
+    displayName: Install terraform, tflint, checkov
+  - script: terraform fmt -recursive -check -diff infra
+    displayName: terraform fmt -check
+  - script: |
+      set -euo pipefail
+      (cd infra/environments/platform && terraform init -backend=false -input=false && terraform validate)
+      (cd infra/bootstrap && terraform init -backend=false -input=false && terraform validate)
+    displayName: terraform validate
+  - script: |
+      cd infra && tflint --init --config "$PWD/.tflint.hcl" && tflint --recursive --config "$PWD/.tflint.hcl"
+    displayName: tflint
+    env:
+      GITHUB_TOKEN: $(System.AccessToken)
+  - script: ~/.local/bin/checkov --config-file infra/.checkov.yaml -d infra
+    displayName: checkov

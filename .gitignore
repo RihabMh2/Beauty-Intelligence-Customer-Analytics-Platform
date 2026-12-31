@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+landing/
+logs/
+.env
+dbt/.user.yml
+
+# Terraform: local state, plan files, provider cache and real values (billing account id, project id)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+plan.json
+infra/**/terraform.tfvars
+*.auto.tfvars
+*.local.tfvars

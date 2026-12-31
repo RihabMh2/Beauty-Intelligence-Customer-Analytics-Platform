@@ -1,0 +1,44 @@
+name: bip
+version: "1.0.0"
+config-version: 2
+profile: bip
+model-paths: [models]
+macro-paths: [macros]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+test-paths: [tests]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # Amazon is a static snapshot: no freshness SLA. OBF/synthetic sources define freshness in sources.yml.
+  data_origin_label: synthetic_and_open_data
+  dataset_suffix: ''          # '_dev' | '_prod'; BigQuery dataset suffix (see macros/schema.sql, ADR 05). Empty = local DuckDB.
+  mart_inventory_days: 90     # fct_inventory_daily keeps the last N days of snapshots
+
+models:
+  bip:
+    silver:
+      +schema: silver
+      +materialized: table
+      +meta: {layer: silver}
+    gold:
+      +schema: gold
+      +materialized: table
+      +meta: {layer: gold}
+    # Only dataset readable by sa-powerbi. Name = mart_bi<dataset_suffix> (see macros/schema.sql).
+    mart_bi:
+      +schema: mart_bi
+      +materialized: table
+      +meta: {layer: mart}
+
+seeds:
+  bip:
+    +schema: silver
+
+snapshots:
+  bip:
+    +schema: snapshots
+
+flags:
+  duckdb_float_as_double: true

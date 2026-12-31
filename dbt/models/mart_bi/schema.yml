@@ -1,0 +1,118 @@
+version: 2
+# mart_bi = the ONLY layer sa-powerbi reads. No reviewer_sk, review_id/text, customer_id, email, phone, birth_year, home_store_id,
+# ingredients_text, upc_raw. Every table has data_origin (amazon | obf | synthetic | calendar | unknown | amazon+obf).
+# '-1' = Unknown member of dimensions (facts map null FKs to it). Lineage = the gold model of the same name (see docs/data-model.md §4).
+models:
+  - name: mart_dim_date
+    description: "Grain: day. Source: gold.dim_date (+month_name, year_month). data_origin=calendar."
+    columns:
+      - {name: date_day, data_tests: [unique, not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [calendar], quote: true}}}]}
+  - name: mart_dim_brand
+    description: "Grain: brand. Source: gold.dim_brand + Unknown member."
+    columns:
+      - {name: brand_sk, data_tests: [unique, not_null]}
+      - {name: brand_key, data_tests: [unique, not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [amazon, obf, amazon+obf, unknown], quote: true}}}]}
+  - name: mart_dim_category
+    description: "Grain: source x category. Source: gold.dim_category + Unknown member. Always filter on `source` in reports."
+    columns:
+      - {name: category_sk, data_tests: [unique, not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [amazon, obf, unknown], quote: true}}}]}
+  - name: mart_dim_product
+    description: "Grain: parent_asin (Amazon). Source: gold.dim_product_amazon + bridge_product_match (has_obf_match). upc_raw/manufacturer dropped."
+    columns:
+      - {name: product_sk, data_tests: [unique, not_null]}
+      - {name: parent_asin, data_tests: [unique, not_null]}
+      - {name: brand_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_brand'), field: brand_sk}}}]}
+      - {name: category_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_category'), field: category_sk}}}]}
+      - {name: has_obf_match, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [amazon, unknown], quote: true}}}]}
+  - name: mart_dim_obf_product
+    description: "Grain: OBF code, current version only. Source: gold.dim_product_obf (is_current). ODbL attribution required in reports."
+    columns:
+      - {name: product_obf_sk, data_tests: [unique, not_null]}
+      - {name: code, data_tests: [unique, not_null]}
+      - {name: brand_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_brand'), field: brand_sk}}}]}
+      - {name: category_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_category'), field: category_sk}}}]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [obf], quote: true}}}]}
+  - name: mart_fct_obf_label_summary
+    description: "Grain: label x category x brand. Aggregate of current OBF products; product_count = distinct codes."
+    columns:
+      - {name: label, data_tests: [not_null]}
+      - {name: product_count, data_tests: [not_null]}
+      - {name: brand_sk, data_tests: [{relationships: {arguments: {to: ref('mart_dim_brand'), field: brand_sk}}}]}
+      - {name: category_sk, data_tests: [{relationships: {arguments: {to: ref('mart_dim_category'), field: category_sk}}}]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [obf], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "label || '|' || category_sk || '|' || brand_sk"}}
+  - name: mart_dim_store
+    description: "Grain: store (current version). Source: gold.dim_store (is_current) + Unknown member. Generated data."
+    columns:
+      - {name: store_sk, data_tests: [unique, not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic, unknown], quote: true}}}]}
+  - name: mart_dim_promotion
+    description: "Grain: promotion (current version). Source: gold.dim_promotion (is_current). Generated data."
+    columns:
+      - {name: promotion_sk, data_tests: [unique, not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic], quote: true}}}]}
+  - name: mart_dim_customer_segment
+    description: "Grain: generated customer (pseudonymous customer_sk). Source: gold.dim_customer with PII removed; birth_year -> 10-year age_band, signup_date -> signup_year."
+    columns:
+      - {name: customer_sk, data_tests: [unique, not_null]}
+      - {name: age_band, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic, unknown], quote: true}}}]}
+  - name: mart_fct_sales_line
+    description: "Grain: order line (order_id, line_no). Source: gold.fct_order_line; on_promo from gold.fct_promotion_exposure. Generated data. net = gross - discount."
+    columns:
+      - {name: customer_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_customer_segment'), field: customer_sk}}}]}
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_product'), field: product_sk}}}]}
+      - {name: store_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_store'), field: store_sk}}}]}
+      - {name: on_promo, data_tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]}
+      - {name: quantity, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "order_id || '|' || cast(line_no as varchar)"}}
+  - name: mart_fct_review_daily
+    description: "Grain: product x review_date x rating. Aggregated from gold.fct_review; no reviewer or review identifiers."
+    columns:
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_product'), field: product_sk}}}]}
+      - {name: review_date, data_tests: [not_null]}
+      - {name: rating, data_tests: [not_null, {accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}}]}
+      - {name: review_count, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [amazon], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "product_sk || '|' || cast(review_date as varchar) || '|' || cast(rating as varchar)"}}
+  - name: mart_fct_inventory_daily
+    description: "Grain: product x store x day, last mart_inventory_days days (default 90). Source: gold.fct_inventory_snapshot. Generated data."
+    columns:
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_product'), field: product_sk}}}]}
+      - {name: store_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_store'), field: store_sk}}}]}
+      - {name: stockout_flag, data_tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "cast(snapshot_date as varchar) || '|' || store_sk || '|' || product_sk"}}
+  - name: mart_fct_price_history
+    description: "Grain: product x price version (valid_to exclusive, null = current). prev_price = previous version. Generated data."
+    columns:
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_product'), field: product_sk}}}]}
+      - {name: price, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "product_sk || '|' || cast(valid_from as varchar)"}}
+  - name: mart_fct_promo_exposure
+    description: "Grain: product x promotion x day. Generated data."
+    columns:
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_product'), field: product_sk}}}]}
+      - {name: promotion_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('mart_dim_promotion'), field: promotion_sk}}}]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [synthetic], quote: true}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "promotion_sk || '|' || product_sk || '|' || cast(exposure_date as varchar)"}}
+  - name: mart_data_reliability
+    description: "Grain: ingested file version (source table x load). Source: silver_ingest_ledger. tests_run/tests_failed not included (follow-up)."
+    columns:
+      - {name: source_system, data_tests: [not_null]}
+      - {name: table_name, data_tests: [not_null]}
+      - {name: loaded_at, data_tests: [not_null]}
+      - {name: row_count, data_tests: [not_null]}
+      - {name: data_origin, data_tests: [not_null, {accepted_values: {arguments: {values: [amazon, obf, synthetic], quote: true}}}]}

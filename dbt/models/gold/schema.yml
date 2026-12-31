@@ -1,0 +1,87 @@
+version: 2
+models:
+  - name: dim_brand
+    description: "Conformed brand dimension (pivot between Amazon and OBF). Grain: 1 row per brand_key. Lineage: silver_amazon_item (brand_key) + silver_obf_product (first brand of `brands`), both through seed brand_synonyms."
+    columns:
+      - {name: brand_sk, data_tests: [unique, not_null]}
+      - {name: brand_key, data_tests: [unique, not_null]}
+  - name: dim_category
+    description: "Grain: (source, category_name). Amazon main_category and OBF first categories_tag; no cross-source hierarchy yet."
+    columns:
+      - {name: category_sk, data_tests: [unique, not_null]}
+  - name: dim_product_amazon
+    description: "Grain: 1 row per parent_asin. Lineage: silver_amazon_item."
+    columns:
+      - {name: product_sk, data_tests: [unique, not_null]}
+      - {name: parent_asin, data_tests: [unique, not_null]}
+      - {name: brand_sk, data_tests: [{relationships: {arguments: {to: ref('dim_brand'), field: brand_sk}}}]}
+      - {name: category_sk, data_tests: [{relationships: {arguments: {to: ref('dim_category'), field: category_sk}}}]}
+  - name: dim_product_obf
+    description: "SCD2. Grain: 1 row per OBF code x version. Lineage: snap_obf_product <- silver_obf_product. Licence ODbL: attribution required in reports."
+    columns:
+      - {name: product_obf_version_sk, data_tests: [unique, not_null]}
+      - {name: product_obf_sk, data_tests: [not_null]}
+      - {name: brand_sk, data_tests: [{relationships: {arguments: {to: ref('dim_brand'), field: brand_sk}}}]}
+    data_tests:
+      - unique: {arguments: {column_name: "code || '|' || cast(valid_from as varchar)"}}
+  - name: bridge_product_match
+    description: "Amazon item <-> OBF product on exact normalised barcode (match_confidence = high). Grain: (parent_asin, obf_code). Expected: ~0.26% of Amazon items with UPC on All_Beauty."
+    columns:
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_product_amazon'), field: product_sk}}}]}
+      - {name: product_obf_sk, data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "parent_asin || '|' || obf_code"}}
+  - name: dim_store
+    description: "SCD2 store dimension. Grain: store_id x version. Fact FK = store_version_sk (point-in-time) or store_sk (current/stable)."
+    columns:
+      - {name: store_version_sk, data_tests: [unique, not_null]}
+      - {name: store_sk, data_tests: [not_null]}
+  - name: dim_promotion
+    description: "SCD2 promotion dimension. Grain: promotion_id x version."
+    columns:
+      - {name: promotion_version_sk, data_tests: [unique, not_null]}
+  - name: dim_customer
+    description: "Generated customers (data_origin=synthetic). Grain: 1 row per customer_id."
+    columns:
+      - {name: customer_sk, data_tests: [unique, not_null]}
+      - {name: customer_id, data_tests: [unique, not_null]}
+      - {name: email, meta: {policy_tag: pii_direct}}
+      - {name: phone, meta: {policy_tag: pii_direct}}
+      - {name: birth_year, meta: {policy_tag: pii_pseudonymous}}
+  - name: dim_date
+    columns:
+      - {name: date_day, data_tests: [unique, not_null]}
+  - name: fct_review
+    description: "Grain: 1 row per review. user_id replaced by reviewer_sk = sha256(salt||'|'||user_id)."
+    columns:
+      - {name: review_id, data_tests: [unique, not_null]}
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_product_amazon'), field: product_sk}}}]}
+      - {name: reviewer_sk, meta: {policy_tag: pii_pseudonymous}, data_tests: [not_null]}
+      - name: rating
+        data_tests: [{accepted_values: {arguments: {values: [1, 2, 3, 4, 5], quote: false}}}]
+  - name: fct_order_line
+    description: "Grain: 1 row per (order_id, line_no). Generated data. net_amount = gross - discount."
+    columns:
+      - {name: customer_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_customer'), field: customer_sk}}}]}
+      - {name: product_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_product_amazon'), field: product_sk}}}]}
+      - {name: store_version_sk, data_tests: [not_null, {relationships: {arguments: {to: ref('dim_store'), field: store_version_sk}}}]}
+      - {name: quantity, data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "order_id || '|' || cast(line_no as varchar)"}}
+  - name: fct_inventory_snapshot
+    description: "Grain: product x store x day."
+    columns:
+      - {name: product_sk, data_tests: [not_null]}
+      - {name: store_sk, data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "cast(snapshot_date as varchar) || '|' || store_id || '|' || parent_asin"}}
+  - name: fct_price_history
+    description: "Grain: product x price version (valid_from inclusive, valid_to exclusive)."
+    columns:
+      - {name: product_sk, data_tests: [not_null]}
+    data_tests:
+      - unique: {arguments: {column_name: "parent_asin || '|' || cast(valid_from as varchar)"}}
+  - name: fct_promotion_exposure
+    description: "Grain: product x promotion x day."
+    data_tests:
+      - unique: {arguments: {column_name: "promotion_id || '|' || parent_asin || '|' || cast(exposure_date as varchar)"}}

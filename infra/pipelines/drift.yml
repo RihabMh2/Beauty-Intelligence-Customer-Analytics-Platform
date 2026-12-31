@@ -1,0 +1,46 @@
+# Scheduled drift detection with the read-only identity. Exit code 2 = differences -> the job fails and alerts.
+trigger: none
+pr: none
+schedules:
+  - cron: "0 3 * * *"
+    displayName: Nightly drift check
+    branches:
+      include: [main]
+    always: true
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: bip-infra-config
+
+jobs:
+  - job: drift
+    steps:
+      - task: AzureCLI@2
+        displayName: Sign in (read-only)
+        inputs:
+          azureSubscription: gcp-plan
+          scriptType: bash
+          scriptLocation: inlineScript
+          addSpnToEnvironment: true
+          inlineScript: |
+            ARM_OIDC_TOKEN="$idToken" infra/pipelines/scripts/gcp-auth.sh "$(wif_provider)" "sa-cicd-plan@$(project_id).iam.gserviceaccount.com"
+      - script: |
+          set -uo pipefail
+          curl -fsSL "https://releases.hashicorp.com/terraform/1.9.8/terraform_1.9.8_linux_amd64.zip" -o tf.zip
+          unzip -q -o tf.zip -d "$(Agent.ToolsDirectory)/tf"; export PATH="$(Agent.ToolsDirectory)/tf:$PATH"
+          cd infra/environments/platform
+          terraform init -input=false -backend-config="bucket=$(state_bucket)"
+          terraform plan -input=false -detailed-exitcode -lock=false
+          rc=$?
+          if [ $rc -eq 2 ]; then echo "##vso[task.logissue type=error]Drift detected"; exit 1; fi
+          exit $rc
+        displayName: terraform plan -detailed-exitcode
+        env:
+          TF_VAR_project_id: $(project_id)
+          TF_VAR_alert_emails: $(alert_emails_json)
+          TF_VAR_ado_organization_id: $(ado_organization_id)
+          TF_VAR_ado_organization_name: $(ado_organization_name)
+          TF_VAR_ado_project_name: $(ado_project_name)
+          TF_VAR_billing_account_id: $(billing_account_id)

@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) or provide the same values as pipeline variables (TF_VAR_*).
+# The billing account id must NEVER be written in a committed file: use TF_VAR_billing_account_id (secret variable).
+project_id            = "REPLACE-with-the-real-project-id"   # the ID, not the display name "Customer-Analytics-Platform"
+ado_organization_id   = "00000000-0000-0000-0000-000000000000"
+ado_organization_name = "REPLACE-org"
+ado_project_name      = "REPLACE-project"
+alert_emails          = ["data-alerts@example.com"]

@@ -1,0 +1,3 @@
+# test tooling on top of requirements.txt (pytest is pinned there too; kept here so CI can install tests only)
+-r requirements.txt
+pytest==9.2.0

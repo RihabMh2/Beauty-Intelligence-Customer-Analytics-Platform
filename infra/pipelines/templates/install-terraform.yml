@@ -1,0 +1,7 @@
+steps:
+  - script: |
+      set -euo pipefail
+      curl -fsSL "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip" -o tf.zip
+      unzip -q -o tf.zip -d "$(Agent.ToolsDirectory)/tf"
+      echo "##vso[task.prependpath]$(Agent.ToolsDirectory)/tf"
+    displayName: Install terraform

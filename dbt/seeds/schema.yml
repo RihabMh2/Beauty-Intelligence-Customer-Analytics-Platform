@@ -1,0 +1,7 @@
+version: 2
+seeds:
+  - name: brand_synonyms
+    description: "Starter alias -> canonical brand map (normalised form). Extend via PR; unmatched brands keep their own normalised name."
+    columns:
+      - name: alias_norm
+        data_tests: [unique, not_null]
