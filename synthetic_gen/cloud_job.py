@@ -29,7 +29,7 @@ def main(env=os.environ) -> dict:
     from google.cloud import bigquery
 
     project, sfx = env["GCP_PROJECT"], env.get("DATASET_SUFFIX", "")
-    loc = env.get("BQ_LOCATION", "europe-west1")
+    loc = env.get("BQ_LOCATION", "EU")
     ingest_date = env.get("INGEST_DATE", date.today().isoformat())
     bq = bigquery.Client(project=project, location=loc)
     products = bq.query(f"SELECT parent_asin, rating_number, price FROM `{project}.silver_amazon{sfx}.silver_amazon_item`",

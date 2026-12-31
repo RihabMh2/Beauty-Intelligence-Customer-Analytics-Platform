@@ -14,7 +14,7 @@ bip:
       method: oauth
       project: "{{ env_var('GCP_PROJECT') }}"
       dataset: silver          # overridden per-model by generate_schema_name
-      location: europe-west1
+      location: "{{ env_var('BQ_LOCATION', 'EU') }}"
       threads: 8
       maximum_bytes_billed: "{{ env_var('BQ_MAX_BYTES_BILLED', '53687091200') | as_number }}"   # 50 GiB guard per query
       job_labels: {env: "{{ env_var('BIP_ENV', 'dev') }}", domain: beauty, data_origin: mixed}

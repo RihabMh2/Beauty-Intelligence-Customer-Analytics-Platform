@@ -16,6 +16,7 @@ in this repo's tests (no GCP project/credentials are used before approval on RIH
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -181,7 +182,7 @@ class BigQuerySink:
     delete-of-partial-attempt, dedup insert and ledger write. Requires bronze tables/ledger pre-created by
     Terraform (T2) or `ensure()`; dataset is regional (europe-west1)."""
 
-    def __init__(self, project: str, dataset: str = "bronze", location: str = "europe-west1", now=lambda: datetime.now(timezone.utc)):
+    def __init__(self, project: str, dataset: str = "bronze", location: str = os.environ.get("BQ_LOCATION", "EU"), now=lambda: datetime.now(timezone.utc)):
         from google.cloud import bigquery
 
         self.bq = bigquery
@@ -192,7 +193,11 @@ class BigQuerySink:
         return f"`{self.project}.{self.dataset}.{name}`"
 
     def ensure(self):
-        self.client.query(f"CREATE SCHEMA IF NOT EXISTS `{self.project}.{self.dataset}`").result()
+        from google.api_core.exceptions import NotFound
+        try:  # on GCP Terraform owns the dataset; the job service account has no datasets.create
+            self.client.get_dataset(f"{self.project}.{self.dataset}")
+        except NotFound:
+            self.client.query(f"CREATE SCHEMA IF NOT EXISTS `{self.project}.{self.dataset}`").result()
         self.client.query(
             f"""CREATE TABLE IF NOT EXISTS {self._t('_ingest_ledger')}(
                  source_system STRING, source_file STRING, source_last_modified TIMESTAMP, sha256 STRING,
@@ -221,14 +226,25 @@ class BigQuerySink:
             job_config=bq.LoadJobConfig(
                 source_format=bq.SourceFormat.CSV, field_delimiter="\x01", quote_character="",
                 schema=[bq.SchemaField("raw_line", "STRING")], write_disposition="WRITE_TRUNCATE",
-                max_bad_records=0, expiration_timestamp=None))
+                max_bad_records=0))
         job.result()
         cast = {"string": "STRING", "float": "FLOAT64", "int": "INT64"}
+        key_defs = ", ".join(f"{k.name} {cast[k.kind]}" for k in spec.keys)
+        self.client.query(
+            f"""CREATE TABLE IF NOT EXISTS {self._t(spec.table)}({key_defs}, _raw JSON, _ingest_ts TIMESTAMP,
+                 _ingest_date DATE, _source_file STRING, _source_last_modified TIMESTAMP,
+                 _source_system STRING, _license STRING, _load_kind STRING)""").result()
+        if spec.full_codes_table:
+            self.client.query(
+                f"""CREATE TABLE IF NOT EXISTS {self._t(spec.full_codes_table)}(
+                     code STRING, _full_file STRING, _full_last_modified TIMESTAMP)""").result()
         key_cols = ", ".join(f"SAFE_CAST(JSON_VALUE(_raw, '$.{k.json_key}') AS {cast[k.kind]}) AS {k.name}" for k in spec.keys)
         names = ", ".join(k.name for k in spec.keys)
         dedup = ""
         if spec.dedup_keys:
-            on = " AND ".join(f"t.{k} IS NOT DISTINCT FROM p.{k}" for k in spec.dedup_keys)
+            # BigQuery needs plain equalities in a correlated EXISTS; NULL-safe via IFNULL on a sentinel
+            on = " AND ".join(f"IFNULL(CAST(t.{k} AS STRING), '~NULL~') = IFNULL(CAST(p.{k} AS STRING), '~NULL~')"
+                              for k in spec.dedup_keys)
             part = ", ".join(spec.dedup_keys)
             dedup = f"""WHERE NOT EXISTS (SELECT 1 FROM {self._t(spec.table)} t WHERE {on})
                         QUALIFY ROW_NUMBER() OVER (PARTITION BY {part} ORDER BY 1) = 1"""
